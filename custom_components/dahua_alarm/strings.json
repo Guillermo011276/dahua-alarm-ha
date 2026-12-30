@@ -56,7 +56,7 @@
       },
       "scan": {
         "title": "Search the network",
-        "description": "Leave it empty to search the network Home Assistant is on. If the devices are on another network, enter any IP address of that network, for example 192.168.20.1. One network at a time.",
+        "description": "Leave it empty to search the network Home Assistant is on. If the devices are on another network, enter any IP address of that network, for example 192.168.1.1. One network at a time.",
         "data": {
           "network": "Network to search (optional)"
         }
@@ -187,7 +187,7 @@
       "nothing_selected": "Select at least one device.",
       "some_failed": "Some devices could not be added. Check the Home Assistant log for the reason of each one.",
       "not_supported": "This Dahua device cannot be handled by this integration.",
-      "invalid_network": "Enter an IP address of your own network, for example 192.168.20.1.",
+      "invalid_network": "Enter an IP address of your own network, for example 192.168.1.1.",
       "no_devices_found": "No new devices were found on that network. Try the IP address of another network, or close this window and add the device with \"By IP address\"."
     },
     "abort": {

@@ -40,10 +40,6 @@ DEFAULT_CAMERA_PORT = 37777
 CONNECTION_SWITCH = "switch_local"
 # Entradas directas al equipo, con su propia IP y clave.
 LOCAL_CONNECTIONS = (CONNECTION_LOCAL, *CAMERA_LAN_CONNECTIONS, CONNECTION_SWITCH)
-# Opciones de 0.15-0.17, cuando una entrada mezclaba DoLynk y local: se pasan a la local.
-CONF_CAMERA_HOST = "camera_host"
-CONF_CAMERA_USER = "camera_user"
-CONF_CAMERA_PASSWORD = "camera_password"
 # Transporte local detectado al dar de alta: "dhip" (TCP 5000) o "http" (/RPC2).
 CONF_LOCAL_TRANSPORT = "local_transport"
 CONF_FORCE_ARM = "force_arm"  # armar aunque haya zonas abiertas

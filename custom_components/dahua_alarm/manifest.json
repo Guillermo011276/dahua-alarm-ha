@@ -114,5 +114,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Guillermo011276/dahua-alarm-ha/issues",
   "requirements": [],
-  "version": "0.59.0b1"
+  "version": "0.59.0b2"
 }

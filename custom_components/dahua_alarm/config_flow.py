@@ -477,15 +477,11 @@ class DahuaAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         }, None
 
     async def async_step_import(self, import_data: dict[str, Any]) -> config_entries.ConfigFlowResult:
-        """Equipo ya comprobado en el alta de varios, o cámara que hasta 0.17 estaba en la entrada de DoLynk."""
-        if ready := import_data.get("ready"):
-            await self.async_set_unique_id(ready["unique_id"], raise_on_progress=False)
-            self._abort_if_unique_id_configured()
-            return self.async_create_entry(title=ready["title"], data=ready["data"])
-        result = await self.async_step_local(import_data)
-        if result["type"] == "form":
-            return self.async_abort(reason="cannot_connect")
-        return result
+        """Equipo ya comprobado en el alta de varios."""
+        ready = import_data["ready"]
+        await self.async_set_unique_id(ready["unique_id"], raise_on_progress=False)
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(title=ready["title"], data=ready["data"])
 
     async def async_step_local(
         self, user_input: dict[str, Any] | None = None

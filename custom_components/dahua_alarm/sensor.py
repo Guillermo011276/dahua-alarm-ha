@@ -21,7 +21,6 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -126,17 +125,6 @@ async def async_setup_entry(
         await async_setup_limits(hass, entry, async_add_entities)
         return
     coordinator: DahuaAlarmCoordinator = entry.runtime_data
-    # Borra la temperatura creada antes para equipos que no la tienen (botón de pánico).
-    no_temperature = {
-        f"{device_id}_{accessory_id}_temperature"
-        for device_id, hub in coordinator.hubs.items()
-        for accessory_id, info in hub.accessories.items()
-        if str(info.get("type") or "") in NO_TEMPERATURE_TYPES
-    }
-    registry = er.async_get(hass)
-    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if item.domain == "sensor" and item.unique_id in no_temperature:
-            registry.async_remove(item.entity_id)
     async_add_dynamic(entry, coordinator, async_add_entities, partial(_candidates, coordinator))
 
 

@@ -2,6 +2,14 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 30/12/2026 · Versión 0.59.0b2: sin código de versiones viejas
+
+- **Sale lo que solo servía para actualizar desde versiones que nunca se publicaron:** `local/migrate.py` (número de zona a número de serie), `async_migrate_entry` (intervalo de 30 a 60 s), la separación de la cámara que mezclaba DoLynk y local, la corrección de porteros cargados como central y los borrados de entidades reemplazadas (señal repetida, micrófono, entrada cableada, temperatura del botón de pánico). `MINOR_VERSION` sigue en 2: las entradas actuales no cambian.
+- **Límite:** una instalación anterior a la 0.54.1 tiene que pasar primero por la 0.59.0b1.
+- **Falla corregida, `local/coordinator.py`:** al emparejar o dar de baja un accesorio en los primeros 5 minutos después de prender la máquina, no se adelantaba la relectura de las tablas y el cambio podía demorar hasta 5 minutos. `time.monotonic()` cuenta desde el arranque de la máquina y se comparaba contra 0; ahora se parte de `-inf`.
+- Comparativa del README revisada. Los ejemplos de IP usan `192.168.1.x`.
+- 311 pruebas: se sacan las de migración y se suma la de la máquina recién prendida.
+
 ## 30/12/2026 · Versión 0.59.0b1: primera beta pública
 - Mismo código que la 0.59.0; solo cambia el número de versión.
 - Documentación: aviso de beta, sin las capturas viejas, y equipos probados al día. `hacs.json` sin `render_readme`. Controles automáticos (hassfest y HACS), formulario de reportes y `FUNDING.yml`.
@@ -114,7 +122,7 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 
 ## 26/12/2026 · Versión 0.50.0: elegir en qué red buscar
 
-- **`config_flow.py`, `discovery.py`:** "Buscar en la red" pregunta antes en qué red (campo opcional). Vacío: las redes habilitadas en HA (`network.async_get_enabled_source_ips`) más las redes donde ya se conoce un equipo Dahua. Con una dirección: solo su /24, y se acepta `192.168.20.15`, `.0`, `.x` o `/24`. Solo redes privadas. Si no encuentra nada, queda en la misma pantalla para probar otra red. El listado pasó al paso `devices`.
+- **`config_flow.py`, `discovery.py`:** "Buscar en la red" pregunta antes en qué red (campo opcional). Vacío: las redes habilitadas en HA (`network.async_get_enabled_source_ips`) más las redes donde ya se conoce un equipo Dahua. Con una dirección: solo su /24, y se acepta `192.168.1.15`, `.0`, `.x` o `/24`. Solo redes privadas. Si no encuentra nada, queda en la misma pantalla para probar otra red. El listado pasó al paso `devices`.
 - **Cámaras domo:** la búsqueda descartaba las que informan clase `SD` (cámaras con movimiento, por ejemplo la DH-P3F-PV). Corregido en `kind_of`, que también se usa al agregar por IP.
 - **Cuándo busca sola:** `async_setup` corre recién al cargar la primera entrada. En una instalación nueva, los "Descubierto" aparecen después de agregar el primer equipo.
 - El cartel de alta nombra también a los grabadores.
