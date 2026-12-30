@@ -33,7 +33,11 @@ It needs the **Terminal & SSH** add-on in Home Assistant.
 2. Copy the `custom_components/dahua_alarm/` folder into the `custom_components/` folder of your Home Assistant, with the File editor or the Samba share add-on. It must be complete, with its `local/`, `translations/` and `brand/` subfolders.
 
 ### Option C · Marketplace / HACS (recommended: it tells you when there is a new version)
-HACS → ⋮ → Custom repositories → add `https://github.com/Guillermo011276/dahua-alarm-ha`, category **Integration**. Then install "Dahua All-in-One".
+1. Open the **Marketplace** and choose **Add from link**.
+2. Paste `https://github.com/Guillermo011276/dahua-alarm-ha` and add it. The first time, Home Assistant asks you to connect a GitHub account: it shows a code to enter on GitHub.
+3. Search for "Dahua All-in-One" and install it.
+
+With HACS on older versions: HACS → ⋮ → Custom repositories → add the same address, category **Integration**, and install "Dahua All-in-One".
 
 ## After copying
 1. Restart Home Assistant (Settings → System → Restart).

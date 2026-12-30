@@ -218,7 +218,12 @@ Integration card → **Configure**.
 - Force arming (ignore open zones), force arming when an automation arms, and arm anyway if nobody answers the pop-up (on by default).
 
 ## Installation
-**Custom repository (HACS / Marketplace):** add `https://github.com/Guillermo011276/dahua-alarm-ha` as a custom repository, category *Integration*, install **Dahua All-in-One** and restart Home Assistant.
+**Marketplace (recommended; tested with Home Assistant 2026.12):**
+1. Open the **Marketplace** and choose **Add from link**.
+2. Paste `https://github.com/Guillermo011276/dahua-alarm-ha` and add it. The first time, Home Assistant asks you to connect a GitHub account: it shows a code to enter on GitHub. This is needed for anything that is not in the Marketplace list yet.
+3. Search for **Dahua All-in-One**, install it and restart Home Assistant.
+
+**HACS (older versions):** add the same address as a custom repository, category *Integration*, install **Dahua All-in-One** and restart Home Assistant.
 
 **Manual:** copy `custom_components/dahua_alarm/` (including the `local/` folder) into the `custom_components/` folder of Home Assistant and restart (code changes always need a restart; reloading the integration is not enough).
 
