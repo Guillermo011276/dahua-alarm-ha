@@ -1,0 +1,118 @@
+{
+  "domain": "dahua_alarm",
+  "name": "Dahua All-in-One",
+  "after_dependencies": [
+    "dhcp",
+    "ffmpeg",
+    "frontend",
+    "http",
+    "media_source",
+    "network",
+    "stream"
+  ],
+  "codeowners": [
+    "@Guillermo011276"
+  ],
+  "config_flow": true,
+  "dhcp": [
+    {
+      "macaddress": "08EDED*"
+    },
+    {
+      "macaddress": "14A78B*"
+    },
+    {
+      "macaddress": "24526A*"
+    },
+    {
+      "macaddress": "30DDAA*"
+    },
+    {
+      "macaddress": "38AF29*"
+    },
+    {
+      "macaddress": "3CE36B*"
+    },
+    {
+      "macaddress": "3CEF8C*"
+    },
+    {
+      "macaddress": "407AA4*"
+    },
+    {
+      "macaddress": "4C11BF*"
+    },
+    {
+      "macaddress": "4C99E8*"
+    },
+    {
+      "macaddress": "5CF51A*"
+    },
+    {
+      "macaddress": "64FD29*"
+    },
+    {
+      "macaddress": "6C1C71*"
+    },
+    {
+      "macaddress": "74C929*"
+    },
+    {
+      "macaddress": "8CE9B4*"
+    },
+    {
+      "macaddress": "9002A9*"
+    },
+    {
+      "macaddress": "98F9CC*"
+    },
+    {
+      "macaddress": "9C1463*"
+    },
+    {
+      "macaddress": "A0BD1D*"
+    },
+    {
+      "macaddress": "B44C3B*"
+    },
+    {
+      "macaddress": "BC325F*"
+    },
+    {
+      "macaddress": "C0395A*"
+    },
+    {
+      "macaddress": "C4AAC4*"
+    },
+    {
+      "macaddress": "D4430E*"
+    },
+    {
+      "macaddress": "E02EFE*"
+    },
+    {
+      "macaddress": "E0508B*"
+    },
+    {
+      "macaddress": "E4246C*"
+    },
+    {
+      "macaddress": "F4B1C2*"
+    },
+    {
+      "macaddress": "F8CE07*"
+    },
+    {
+      "macaddress": "FC5F49*"
+    },
+    {
+      "macaddress": "FCB69D*"
+    }
+  ],
+  "documentation": "https://github.com/Guillermo011276/dahua-alarm-ha",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Guillermo011276/dahua-alarm-ha/issues",
+  "requirements": [],
+  "version": "0.59.0b1"
+}

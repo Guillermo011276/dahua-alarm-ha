@@ -1,0 +1,62 @@
+# Dahua All-in-One · Example alarm dashboard
+#
+# What it shows:
+# - One card per area, with a keypad (Home Assistant asks for the code when you
+#   tap arm away, arm home or disarm).
+# - A "Whole house" panel that arms or disarms all areas at once, also with a keypad.
+#
+# Setup (once):
+# 1. Create the "Whole house" panel as a helper:
+#    Settings → Devices & services → Helpers → Create helper → Template →
+#    Alarm control panel. Name: "Whole house". Code format: number, code required.
+#    State template (replace the entity ids with your areas):
+#
+#      {% set s = ['alarm_control_panel.<hub>_<area1>',
+#                  'alarm_control_panel.<hub>_<area2>'] | map('states') | list %}
+#      {% if 'triggered' in s %}triggered
+#      {% elif s | select('in', ['unavailable','unknown']) | list | count == s | count %}unavailable
+#      {% elif s | select('eq','disarmed') | list | count == s | count %}disarmed
+#      {% elif s | select('eq','armed_away') | list | count == s | count %}armed_away
+#      {% elif s | select('eq','disarmed') | list | count == 0 %}armed_home
+#      {% else %}armed_custom_bypass{% endif %}
+#
+#    Arm away / Arm home / Disarm actions: run in parallel, for each area, the
+#    matching alarm_control_panel action with  code: "{{ code }}"  and
+#    "continue on error" enabled (so an area with an open door does not stop the rest).
+#    The integration checks the code; the helper only passes it on.
+# 2. Create a dashboard (Settings → Dashboards → Add dashboard), open it,
+#    "Edit dashboard" → ⋮ → "Raw configuration editor" and paste the block below,
+#    replacing the entity ids.
+#
+# If the hub rejects an arming (for example, a door is open), the "Arm anyway?"
+# pop-up from docs/examples/automations.yaml asks for confirmation.
+
+title: Alarm
+views:
+  - title: Alarm
+    path: alarm
+    cards:
+      - type: tile
+        entity: alarm_control_panel.whole_house
+        name: Whole house
+        vertical: false
+        features_position: bottom
+        grid_options:
+          columns: full
+        features:
+          - type: alarm-modes
+            modes: [armed_away, armed_home, disarmed]
+      - type: tile
+        entity: alarm_control_panel.<hub>_<area1>
+        vertical: false
+        features_position: bottom
+        features:
+          - type: alarm-modes
+            modes: [armed_away, armed_home, disarmed]
+      - type: tile
+        entity: alarm_control_panel.<hub>_<area2>
+        vertical: false
+        features_position: bottom
+        features:
+          - type: alarm-modes
+            modes: [armed_away, armed_home, disarmed]

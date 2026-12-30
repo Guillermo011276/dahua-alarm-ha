@@ -1,0 +1,48 @@
+# Example automations for Dahua All-in-One.
+# Copy into automations.yaml (or create them in the UI, "Edit in YAML") and
+# replace the values marked with <...>.
+
+# All of them are optional. The "Arm anyway?" pop-up is NOT here: since version
+# 0.56.0 it comes with the integration. If you copied it from an earlier version
+# of this file (dahua_arm_anyway_popup and dahua_close_popup_on_disarm), delete it.
+
+# 1) Notice when the keypad locks after several wrong codes.
+# The keypad unlocks by itself after its "Lock time" (3 to 180 minutes, set from
+# Home Assistant); meanwhile you can still arm and disarm from Home Assistant or DMSS.
+- id: dahua_keypad_locked
+  alias: "Dahua alarm · Keypad locked"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: event.<hub>_events
+  conditions:
+    - condition: template
+      value_template: >-
+        {{ trigger.to_state.attributes.get('event_type') == 'KeypadLock'
+           and trigger.to_state.attributes.get('action') == 'Start' }}
+  actions:
+    - action: notify.<your_phone>
+      data:
+        title: "Alarm keypad locked"
+        message: "Someone entered a wrong code several times."
+
+# 2) Optional safety net: reload the integration if the hub stays unavailable.
+# Since version 0.7.2 the integration picks the hub up again by itself when it
+# comes back online, so this is only a fallback.
+- id: dahua_reload_if_hub_unavailable
+  alias: "Dahua alarm · Reload integration if the hub does not respond"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: sensor.<hub>_battery
+      to: unavailable
+      for: "00:03:00"
+    - trigger: time_pattern
+      minutes: "/10"
+  conditions:
+    - condition: template
+      value_template: "{{ states('sensor.<hub>_battery') in ['unavailable', 'unknown'] }}"
+  actions:
+    - action: homeassistant.reload_config_entry
+      data:
+        entry_id: <config entry id of the hub>

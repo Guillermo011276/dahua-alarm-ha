@@ -1,0 +1,1660 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Dahua All-in-One",
+        "description": "Todos los equipos Dahua se agregan igual: centrales, cámaras, grabadores, porteros, monitores y switches.",
+        "menu_options": {
+          "scan": "Buscar en la red (recomendado)",
+          "address": "Por dirección IP",
+          "cloud": "Por DoLynk (nube)"
+        }
+      },
+      "cloud": {
+        "title": "DoLynk",
+        "description": "Ingresá las credenciales del producto Open IoT de DoLynk Developer (Product Management → Product Overview → AK/SK Info). Se guardan solo en tu Home Assistant.",
+        "data": {
+          "access_key": "AccessKey",
+          "secret_key": "SecretAccessKey",
+          "product_id": "Product ID",
+          "region": "Región del servidor"
+        }
+      },
+      "local": {
+        "title": "Usuario y clave del equipo",
+        "description": "Ingresá el usuario y la clave del propio equipo. Dejá el puerto 5000 si no lo cambiaste: las cámaras se detectan solas. Se guardan solo en tu Home Assistant. Para poder cambiar ajustes desde Home Assistant, el usuario tiene que ser administrador del equipo.",
+        "data": {
+          "local_host": "Dirección IP",
+          "local_port": "Puerto",
+          "local_user": "Usuario",
+          "local_password": "Clave"
+        }
+      },
+      "add_hub": {
+        "title": "Agregar central o cámara",
+        "description": "Elegí la central o la cámara que maneja esta entrada. Las claves se reutilizan de la primera entrada.",
+        "data": {
+          "device_ids": "Equipo"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Actualizar la clave",
+        "description": "{title} rechazó la clave guardada. Ingresá la nueva: las entidades y los ajustes se conservan.",
+        "data": {
+          "local_password": "Clave",
+          "secret_key": "SecretAccessKey"
+        }
+      },
+      "switch": {
+        "title": "Switch administrable",
+        "description": "Ingresá la IP del switch y la clave de su página web (usuario admin). Se guardan solo en tu Home Assistant.",
+        "data": {
+          "local_host": "Dirección IP",
+          "local_password": "Clave"
+        }
+      },
+      "scan": {
+        "title": "Buscar en la red",
+        "description": "Dejalo vacío para buscar en la red donde está Home Assistant. Si los equipos están en otra red, escribí cualquier IP de esa red, por ejemplo 192.168.20.1. De a una red por vez.",
+        "data": {
+          "network": "Red donde buscar (opcional)"
+        }
+      },
+      "devices": {
+        "title": "Equipos encontrados",
+        "description": "Tildá los equipos que querés agregar. Los de la primera lista pueden ir juntos si tienen el mismo usuario y clave. Los switches van aparte porque solo piden clave. Solo figura lo que esta integración puede manejar.",
+        "data": {
+          "local_host": "Equipos (usuario y clave)",
+          "switches": "Switches (solo clave)"
+        }
+      },
+      "several": {
+        "title": "Usuario y clave",
+        "description": "Se van a usar para:\n{devices}\n\nSi alguno falla, los demás se agregan igual y en esta lista quedan solo los que faltan.",
+        "data": {
+          "local_user": "Usuario",
+          "local_password": "Clave"
+        }
+      },
+      "areas": {
+        "title": "Nombrar y asignar",
+        "description": "Nombre y área de cada equipo que estás agregando.",
+        "sections": {
+          "device_1": {
+            "name": "{device_1}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_2": {
+            "name": "{device_2}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_3": {
+            "name": "{device_3}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_4": {
+            "name": "{device_4}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_5": {
+            "name": "{device_5}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_6": {
+            "name": "{device_6}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_7": {
+            "name": "{device_7}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_8": {
+            "name": "{device_8}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_9": {
+            "name": "{device_9}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_10": {
+            "name": "{device_10}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_11": {
+            "name": "{device_11}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          },
+          "device_12": {
+            "name": "{device_12}",
+            "data": {
+              "name": "Nombre del dispositivo",
+              "area_id": "Área"
+            }
+          }
+        }
+      },
+      "address": {
+        "title": "Por dirección IP",
+        "description": "Ingresá la IP del equipo. Se detecta solo qué equipo es.",
+        "data": {
+          "local_host": "Dirección IP"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "DoLynk rechazó las credenciales. Revisá el registro de Home Assistant para ver el código de error.",
+      "cannot_connect": "No se pudo conectar con DoLynk.",
+      "invalid_auth_local": "El equipo rechazó el usuario o la clave.",
+      "cannot_connect_local": "No se pudo conectar con el equipo en esa dirección y puerto.",
+      "closed_local": "El equipo cortó la conexión sin responder. Puede que este modelo no admita la conexión local en ese puerto.",
+      "switch_locked": "El switch bloqueó su usuario por varios ingresos fallidos. Esperá unos minutos y probá de nuevo.",
+      "switch_busy": "El switch no tiene sesiones libres. Cerrá su página web y probá de nuevo.",
+      "cannot_connect_switch": "No se pudo conectar con un switch administrable Dahua en esa dirección.",
+      "nothing_selected": "Elegí al menos un equipo.",
+      "some_failed": "Algunos equipos no se pudieron agregar. El motivo de cada uno está en el registro de Home Assistant.",
+      "not_supported": "Esta integración no puede manejar este equipo Dahua.",
+      "invalid_network": "Escribí una IP de tu propia red, por ejemplo 192.168.20.1.",
+      "no_devices_found": "No se encontraron equipos nuevos en esa red. Probá con la IP de otra red, o cerrá esta ventana y agregá el equipo con \"Por dirección IP\"."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta ya está configurada.",
+      "no_hubs_left": "No quedan más centrales ni cámaras para agregar.",
+      "cannot_connect": "No se pudo conectar con DoLynk.",
+      "reauth_successful": "La clave se actualizó.",
+      "not_supported": "Esta integración no puede manejar este equipo Dahua."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones",
+        "description": "Las centrales se detectan solas. Si querés usar solo algunas, escribí sus números de serie separados por coma. Para armar y desarmar desde Home Assistant, cargá la clave de la central y un código propio de Home Assistant, que el panel va a pedir para armar y para desarmar.",
+        "data": {
+          "scan_interval": "Intervalo de consulta a DoLynk (segundos)",
+          "device_ids": "Números de serie de las centrales (opcional)",
+          "hub_password": "Clave de la central (para armar y desarmar)",
+          "code": "Código de Home Assistant para armar y desarmar",
+          "force_arm": "Forzar armado aunque haya zonas abiertas",
+          "force_arm_automation": "Forzar armado cuando arma una automatización (sin preguntar)",
+          "arm_unanswered": "Activar igual si nadie contesta el cartel en 2 minutos"
+        },
+        "data_description": {
+          "scan_interval": "Sugerido: 60. Dahua recomienda 60 segundos o más; un valor menor actualiza más rápido, pero DoLynk puede rechazar o limitar las consultas."
+        }
+      },
+      "local": {
+        "title": "Conexión local",
+        "description": "IP, puerto y usuario del equipo. Dejá la clave vacía para conservar la actual. En una central, cargá un código para poder armar y desarmar; sin código, los paneles son de solo lectura.",
+        "data": {
+          "local_host": "Dirección IP",
+          "local_port": "Puerto",
+          "local_user": "Usuario",
+          "local_password": "Clave nueva (opcional)",
+          "code": "Código de Home Assistant para armar y desarmar",
+          "force_arm": "Forzar armado aunque haya zonas abiertas",
+          "force_arm_automation": "Forzar armado cuando arma una automatización (sin preguntar)",
+          "arm_unanswered": "Activar igual si nadie contesta el cartel en 2 minutos",
+          "firmware_check": "Buscar firmware nuevo (todos los equipos)"
+        },
+        "data_description": {
+          "firmware_check": "Es un ajuste general: vale para todos los equipos Dahua, lo cambies desde donde lo cambies. Se consulta la página de Dahua. Si hay una versión más nueva, aparece un aviso para actualizar desde DMSS. Si lo ignorás, vuelve a aparecer al cumplirse este plazo."
+        }
+      },
+      "camera": {
+        "title": "Cámara",
+        "description": "Cada cuánto se consulta a DoLynk. Para el video en vivo, agregá la cámara también como \"Directo en la red local\".",
+        "data": {
+          "scan_interval": "Intervalo de consulta a DoLynk (segundos)"
+        },
+        "data_description": {
+          "scan_interval": "Sugerido: 60. Dahua recomienda 60 segundos o más; un valor menor actualiza más rápido, pero DoLynk puede rechazar o limitar las consultas."
+        }
+      },
+      "switch": {
+        "title": "Switch administrable",
+        "description": "Dirección IP del switch. Dejá la clave vacía para conservar la actual.",
+        "data": {
+          "local_host": "Dirección IP",
+          "local_password": "Clave nueva (opcional)",
+          "firmware_check": "Buscar firmware nuevo (todos los equipos)"
+        },
+        "data_description": {
+          "firmware_check": "Es un ajuste general: vale para todos los equipos Dahua, lo cambies desde donde lo cambies. Se consulta la página de Dahua. Si hay una versión más nueva, aparece un aviso para actualizar desde DMSS. Si lo ignorás, vuelve a aparecer al cumplirse este plazo."
+        }
+      }
+    },
+    "error": {
+      "code_required": "Si cargás la clave de la central, también tenés que definir un código."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Batería"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "signal_level": {
+        "name": "Señal (barras)"
+      },
+      "signal_raw": {
+        "name": "Señal (valor de la central)"
+      },
+      "signal": {
+        "name": "Señal (dBm)"
+      },
+      "voltage": {
+        "name": "Tensión"
+      },
+      "bypass": {
+        "name": "Modo de omisión",
+        "state": {
+          "active": "Normal",
+          "disable_tamper": "Tamper omitido",
+          "bypassed": "Omitido"
+        }
+      },
+      "hub_wifi_level": {
+        "name": "Nivel de señal Wi-Fi"
+      },
+      "hub_cellular_signal": {
+        "name": "Señal 4G"
+      },
+      "hub_rf_noise_floor": {
+        "name": "Piso de ruido RF"
+      },
+      "hub_rf_hd_noise_floor": {
+        "name": "Piso de ruido RF-HD"
+      },
+      "hub_active_network": {
+        "name": "Red en uso",
+        "state": {
+          "ethernet": "Ethernet",
+          "wifi": "Wi-Fi",
+          "mobile": "Red móvil"
+        }
+      },
+      "hub_battery": {
+        "name": "Batería"
+      },
+      "hub_wifi_signal": {
+        "name": "Señal Wi-Fi"
+      },
+      "hub_gsm_signal": {
+        "name": "Señal de red móvil"
+      },
+      "cam_wifi": {
+        "name": "Señal Wi-Fi (0 a 5)"
+      },
+      "cam_sd_status": {
+        "name": "Tarjeta SD",
+        "state": {
+          "normal": "Normal",
+          "empty": "Sin tarjeta",
+          "abnormal": "Con falla",
+          "recovering": "Formateando",
+          "needinit": "Falta formatear"
+        }
+      },
+      "cam_sd_used": {
+        "name": "Tarjeta SD ocupada"
+      },
+      "sw_poe_used": {
+        "name": "Consumo PoE"
+      },
+      "sw_poe_remaining": {
+        "name": "PoE restante"
+      },
+      "sw_poe_available": {
+        "name": "PoE disponible"
+      },
+      "sw_poe_total": {
+        "name": "PoE total"
+      },
+      "sw_booted": {
+        "name": "Último reinicio"
+      },
+      "sw_speed": {
+        "name": "Velocidad del enlace"
+      },
+      "sw_received": {
+        "name": "Tráfico desde el equipo"
+      },
+      "sw_sent": {
+        "name": "Tráfico hacia el equipo"
+      },
+      "sw_errors": {
+        "name": "Paquetes con error"
+      },
+      "sw_poe_power": {
+        "name": "Consumo PoE"
+      },
+      "intercom_call": {
+        "name": "Llamada",
+        "state": {
+          "idle": "Sin llamada",
+          "ringing": "Llamando",
+          "answered": "Atendida",
+          "missed": "Sin atender"
+        }
+      },
+      "nvr_disk": {
+        "name": "Disco",
+        "state": {
+          "normal": "Normal",
+          "empty": "Sin disco",
+          "abnormal": "Con falla"
+        }
+      },
+      "nvr_disk_used": {
+        "name": "Disco ocupado"
+      },
+      "nvr_disk_total": {
+        "name": "Capacidad del disco"
+      },
+      "nvr_cpu": {
+        "name": "Uso del procesador"
+      },
+      "nvr_memory": {
+        "name": "Uso de la memoria"
+      },
+      "nvr_connected": {
+        "name": "Cámaras conectadas"
+      },
+      "nvr_recording": {
+        "name": "Cámaras grabando"
+      },
+      "nvr_oldest": {
+        "name": "Primera grabación"
+      },
+      "nvr_camera": {
+        "name": "Cámara"
+      },
+      "equipment_model": {
+        "name": "Modelo"
+      },
+      "ptz_pan": {
+        "name": "Ángulo horizontal"
+      },
+      "ptz_tilt": {
+        "name": "Ángulo vertical"
+      },
+      "over_temperature_upper": {
+        "name": "Temperatura máxima"
+      },
+      "over_temperature_lower": {
+        "name": "Temperatura mínima"
+      }
+    },
+    "binary_sensor": {
+      "sia_report": {
+        "name": "Envío SIA (receptora 1)"
+      },
+      "hub_tamper": {
+        "name": "Tamper",
+        "state": {
+          "on": "Abierto",
+          "off": "Cerrado"
+        }
+      },
+      "hub_external_power": {
+        "name": "Alimentación externa",
+        "state": {
+          "on": "Conectada",
+          "off": "Desconectada"
+        }
+      },
+      "hub_sim": {
+        "name": "Tarjeta SIM",
+        "state": {
+          "on": "Con tarjeta",
+          "off": "Sin tarjeta"
+        }
+      },
+      "hub_ethernet": {
+        "name": "Ethernet"
+      },
+      "hub_wifi": {
+        "name": "Wi-Fi conectado"
+      },
+      "hub_gsm": {
+        "name": "Red móvil conectada"
+      },
+      "door": {
+        "name": "Puerta"
+      },
+      "alarm": {
+        "name": "Alarma"
+      },
+      "tamper": {
+        "name": "Tamper",
+        "state": {
+          "on": "Abierto",
+          "off": "Cerrado"
+        }
+      },
+      "online": {
+        "name": "En línea"
+      },
+      "fault_intrusion_detector_activated": {
+        "name": "Impide armar: detector de intrusión activado"
+      },
+      "fault_holdup_device_activated": {
+        "name": "Impide armar: dispositivo de atraco activado"
+      },
+      "fault_movement_detector_masked": {
+        "name": "Impide armar: detector de movimiento enmascarado"
+      },
+      "fault_movement_detector_range_reduction": {
+        "name": "Impide armar: alcance del detector reducido"
+      },
+      "fault_intrusion_detector_fault": {
+        "name": "Impide armar: falla de detector de intrusión"
+      },
+      "fault_tamper_condition": {
+        "name": "Impide armar: tamper"
+      },
+      "fault_interconnection_faults": {
+        "name": "Impide armar: falla de interconexión"
+      },
+      "fault_primary_power_source_fault": {
+        "name": "Impide armar: falla de alimentación principal"
+      },
+      "fault_alternative_power_source_fault": {
+        "name": "Impide armar: falla de alimentación de respaldo"
+      },
+      "fault_alternative_power_loss": {
+        "name": "Impide armar: sin alimentación de respaldo"
+      },
+      "fault_alternative_power_low": {
+        "name": "Impide armar: batería de respaldo baja"
+      },
+      "fault_alarm_transmission_system_fault": {
+        "name": "Impide armar: falla del sistema de transmisión"
+      },
+      "fault_warning_device_fault": {
+        "name": "Impide armar: falla de sirena"
+      },
+      "fault_alarm_server_connect_fault": {
+        "name": "Impide armar: sin conexión con el servidor de alarmas"
+      },
+      "fault_sia_connect_fault": {
+        "name": "Impide armar: sin conexión SIA"
+      },
+      "fault_ats_fault": {
+        "name": "Impide armar: falla ATS"
+      },
+      "fault_atp_primary_fault": {
+        "name": "Impide armar: falla ATP principal"
+      },
+      "fault_atp_alternative_fault": {
+        "name": "Impide armar: falla ATP alternativa"
+      },
+      "fault_hub_on_ap_mode": {
+        "name": "Impide armar: central en modo AP"
+      },
+      "external_tamper": {
+        "state": {
+          "on": "Abierto",
+          "off": "Cerrado"
+        }
+      },
+      "fault_mobile_network_failure": {
+        "name": "Impide armar: falla de red móvil"
+      },
+      "fault_net_3g_connect_fault": {
+        "name": "Impide armar: sin conexión 4G"
+      },
+      "fault_net_eth_connect_fault": {
+        "name": "Impide armar: sin conexión Ethernet"
+      },
+      "fault_net_wifi_connect_fault": {
+        "name": "Impide armar: sin conexión Wi-Fi"
+      },
+      "fault_wifi_network_failure": {
+        "name": "Impide armar: falla de red Wi-Fi"
+      },
+      "fault_wired_network_failure": {
+        "name": "Impide armar: falla de red cableada"
+      },
+      "cam_motion": {
+        "name": "Movimiento"
+      },
+      "cam_person": {
+        "name": "Persona"
+      },
+      "cam_pet": {
+        "name": "Mascota"
+      },
+      "cam_vehicle": {
+        "name": "Vehículo"
+      },
+      "cam_sound": {
+        "name": "Sonido anormal"
+      },
+      "sw_linked": {
+        "name": "Conectado"
+      },
+      "sw_blocked": {
+        "name": "Bloqueado por bucle"
+      },
+      "sw_mirror": {
+        "name": "Espejado de puertos"
+      },
+      "cam_line": {
+        "name": "Cruce de línea"
+      },
+      "cam_region": {
+        "name": "Intrusión en zona"
+      },
+      "cam_blind": {
+        "name": "Cámara tapada"
+      },
+      "intercom_door": {
+        "name": "Puerta"
+      },
+      "nvr_recording": {
+        "name": "Grabando"
+      },
+      "cam_rule_detected": {
+        "name": "{rule}"
+      }
+    },
+    "switch": {
+      "external_input": {
+        "name": "Entrada auxiliar habilitada"
+      },
+      "led": {
+        "name": "Indicador LED"
+      },
+      "sos": {
+        "name": "Botón SOS"
+      },
+      "chime": {
+        "name": "Timbre"
+      },
+      "zone_24h": {
+        "name": "Zona 24 h"
+      },
+      "siren_linkage": {
+        "name": "Hace sonar la sirena"
+      },
+      "record": {
+        "name": "Grabar al disparar"
+      },
+      "over_temperature_alarm": {
+        "name": "Alarma por temperatura"
+      },
+      "home_mode": {
+        "name": "Activo con \"En casa\""
+      },
+      "home_mode_delay": {
+        "name": "Retardo con \"En casa\""
+      },
+      "away_mode": {
+        "name": "Activo con \"Ausente\""
+      },
+      "away_mode_delay": {
+        "name": "Retardo con \"Ausente\""
+      },
+      "siren_alarm_led": {
+        "name": "LED de alarma"
+      },
+      "siren_exp_power_check": {
+        "name": "Verificar energía externa"
+      },
+      "fn_led_global": {
+        "name": "LED global"
+      },
+      "fn_attenuation_mode": {
+        "name": "Modo atenuación"
+      },
+      "fn_system_status_check": {
+        "name": "Chequeo del sistema"
+      },
+      "fn_main_power_fault": {
+        "name": "Detección de corte de 220 V"
+      },
+      "fn_chassis_intrusion": {
+        "name": "Detección de tamper de la central"
+      },
+      "fn_cloud_platform": {
+        "name": "Detección de conexión a la nube"
+      },
+      "fn_network_failure": {
+        "name": "Falla de red cableada y Wi-Fi"
+      },
+      "fn_mobile_network_failure": {
+        "name": "Falla de red móvil"
+      },
+      "fn_rf_jamming": {
+        "name": "Detección de interferencia RF"
+      },
+      "fn_disable_beep": {
+        "name": "Silenciar pitidos de la central"
+      },
+      "tamper_alarm": {
+        "name": "Alarma por tamper de la central"
+      },
+      "tamper_siren": {
+        "name": "Sirena ante tamper de la central"
+      },
+      "tamper_siren_disarmed": {
+        "name": "Sirena ante tamper con la alarma desarmada"
+      },
+      "external_input_plus": {
+        "name": "Entrada auxiliar habilitada"
+      },
+      "door_sensor": {
+        "name": "Sensor de puerta conectado"
+      },
+      "shock_sensor": {
+        "name": "Detector de golpes"
+      },
+      "shock_ignore_simple": {
+        "name": "Ignorar golpes simples"
+      },
+      "shock_siren": {
+        "name": "Golpe: hace sonar la sirena"
+      },
+      "tilt_sensor": {
+        "name": "Detector de inclinación"
+      },
+      "tilt_siren": {
+        "name": "Inclinación: hace sonar la sirena"
+      },
+      "keypad_beep": {
+        "name": "Sonido de armado y demoras"
+      },
+      "keypad_arm_without_code": {
+        "name": "Armar sin código"
+      },
+      "keypad_card_reader": {
+        "name": "Lector de tarjetas"
+      },
+      "keypad_lock": {
+        "name": "Bloqueo por claves erróneas"
+      },
+      "keypad_button_fire": {
+        "name": "Botón de incendio"
+      },
+      "keypad_button_fire_siren": {
+        "name": "Sirena del botón de incendio"
+      },
+      "keypad_button_emergency": {
+        "name": "Botón de emergencia"
+      },
+      "keypad_button_emergency_siren": {
+        "name": "Sirena del botón de emergencia"
+      },
+      "keypad_button_medical": {
+        "name": "Botón médico"
+      },
+      "keypad_button_medical_siren": {
+        "name": "Sirena del botón médico"
+      },
+      "fn_arming_with_fault": {
+        "name": "Armar con fallas"
+      },
+      "fn_wired_network_failure": {
+        "name": "Falla de red cableada"
+      },
+      "fn_wifi_network_failure": {
+        "name": "Falla de red Wi-Fi"
+      },
+      "fn_arc_offline": {
+        "name": "Falla de conexión con la receptora (ARC)"
+      },
+      "sia_report": {
+        "name": "Envío SIA (receptora 1)"
+      },
+      "fn_external_watchdog": {
+        "name": "Watchdog externo"
+      },
+      "fn_maintenance_mode": {
+        "name": "Modo mantenimiento"
+      },
+      "cam_motion_detect": {
+        "name": "Detección de movimiento"
+      },
+      "cam_smd_human": {
+        "name": "Detección de personas"
+      },
+      "cam_smd_animal": {
+        "name": "Detección de mascotas"
+      },
+      "cam_smd_vehicle": {
+        "name": "Detección de vehículos"
+      },
+      "cam_smart_track": {
+        "name": "Seguimiento automático"
+      },
+      "cam_privacy": {
+        "name": "Modo privacidad"
+      },
+      "cam_local_record": {
+        "name": "Grabación en la cámara"
+      },
+      "cam_infrared": {
+        "name": "Luz infrarroja"
+      },
+      "cam_white_light": {
+        "name": "Luz blanca"
+      },
+      "cam_wdr": {
+        "name": "Rango dinámico (WDR)"
+      },
+      "cam_microphone": {
+        "name": "Micrófono"
+      },
+      "cam_noise_filter": {
+        "name": "Filtro de ruido del micrófono"
+      },
+      "cam_play_sound": {
+        "name": "Sonidos de la cámara"
+      },
+      "cam_abnormal_sound": {
+        "name": "Detección de sonido anormal"
+      },
+      "cam_linkage_siren": {
+        "name": "Sirena al detectar"
+      },
+      "cam_link_dev_alarm": {
+        "name": "Alarma sonora al detectar"
+      },
+      "cam_cruise": {
+        "name": "Ronda automática"
+      },
+      "cam_flip": {
+        "name": "Imagen invertida"
+      },
+      "siren_beep": {
+        "name": "Sonido de armado y demoras"
+      },
+      "siren_beep_arming": {
+        "name": "Sonido al armar y desarmar"
+      },
+      "siren_beep_delay": {
+        "name": "Sonido de entrada y salida"
+      },
+      "siren_arm_led": {
+        "name": "LED de armado"
+      },
+      "siren_talkback": {
+        "name": "Intercomunicador"
+      },
+      "siren_panic": {
+        "name": "Botón de pánico"
+      },
+      "siren_panic_siren": {
+        "name": "Sirena del botón de pánico"
+      },
+      "siren_panic_record": {
+        "name": "Grabar con el botón de pánico"
+      },
+      "hub_alarm_sound": {
+        "name": "Sonido de alarma de la central"
+      },
+      "hub_voice_prompts": {
+        "name": "Avisos hablados de la central"
+      },
+      "talkback_service": {
+        "name": "Servicio de intercomunicador"
+      },
+      "sw_poe": {
+        "name": "PoE"
+      },
+      "sw_poe_watchdog": {
+        "name": "Vigilancia PoE"
+      },
+      "phone_silence": {
+        "name": "No molestar"
+      },
+      "ring_sound": {
+        "name": "Sonido al llamar"
+      },
+      "screen_always_on": {
+        "name": "Pantalla siempre prendida"
+      },
+      "cam_mirror": {
+        "name": "Imagen en espejo"
+      },
+      "cam_time_title": {
+        "name": "Fecha y hora en la imagen"
+      },
+      "cam_name_title": {
+        "name": "Nombre en la imagen"
+      },
+      "nvr_alert_no_disk": {
+        "name": "Aviso: sin disco"
+      },
+      "nvr_beep_no_disk": {
+        "name": "Zumbador: sin disco"
+      },
+      "nvr_alert_disk_failure": {
+        "name": "Aviso: falla de disco"
+      },
+      "nvr_beep_disk_failure": {
+        "name": "Zumbador: falla de disco"
+      },
+      "nvr_alert_disk_space": {
+        "name": "Aviso: poco espacio"
+      },
+      "nvr_beep_disk_space": {
+        "name": "Zumbador: poco espacio"
+      },
+      "nvr_alert_network": {
+        "name": "Aviso: red desconectada"
+      },
+      "nvr_beep_network": {
+        "name": "Zumbador: red desconectada"
+      },
+      "nvr_alert_ip": {
+        "name": "Aviso: IP repetida"
+      },
+      "nvr_beep_ip": {
+        "name": "Zumbador: IP repetida"
+      },
+      "nvr_alert_login": {
+        "name": "Aviso: ingresos fallidos"
+      },
+      "nvr_beep_login": {
+        "name": "Zumbador: ingresos fallidos"
+      },
+      "nvr_sync_clock": {
+        "name": "Mantener en hora con Home Assistant"
+      },
+      "nvr_overwrite": {
+        "name": "Pisar grabaciones viejas"
+      },
+      "nvr_auto_h265": {
+        "name": "Pasar a H.265 las cámaras que se agregan"
+      },
+      "door_open_alarm": {
+        "name": "Alarma: puerta que quedó abierta"
+      },
+      "door_break_in_alarm": {
+        "name": "Alarma: puerta forzada"
+      },
+      "door_duress_alarm": {
+        "name": "Alarma: apertura bajo amenaza"
+      },
+      "cam_rule": {
+        "name": "Regla: {rule}"
+      },
+      "ptz_idle": {
+        "name": "Volver a su tarea en reposo"
+      }
+    },
+    "select": {
+      "accessory_state": {
+        "name": "Estado del accesorio",
+        "state": {
+          "enabled": "Activo",
+          "tamper_disabled": "Tamper desactivado",
+          "disabled": "Desactivado (permanente)"
+        }
+      },
+      "transmit_power": {
+        "name": "Potencia de transmisión",
+        "state": {
+          "auto": "Automática",
+          "low": "Baja",
+          "high": "Alta"
+        }
+      },
+      "wiring_type": {
+        "name": "Tipo de cableado",
+        "state": {
+          "nc": "Normalmente cerrado (NC)",
+          "no": "Normalmente abierto (NO)",
+          "pulse": "Pulso"
+        }
+      },
+      "input_type": {
+        "name": "Tipo de entrada",
+        "state": {
+          "sensor": "Detector (alarma)",
+          "tamper": "Tamper",
+          "keyswitch": "Llave (armado/desarmado)"
+        }
+      },
+      "alarm_type": {
+        "name": "Tipo de alarma",
+        "state": {
+          "intrusion": "Intrusión",
+          "fire": "Incendio",
+          "medical": "Emergencia médica",
+          "panic": "Pánico",
+          "gas": "Gas",
+          "water_leakage": "Fuga de agua"
+        }
+      },
+      "keyswitch_mode": {
+        "name": "Modo de la llave",
+        "state": {
+          "open_times": "Por aperturas",
+          "keyswitch_status": "Por estado de la llave"
+        }
+      },
+      "keyswitch_action": {
+        "name": "Acción de la llave",
+        "state": {
+          "arm_disarm": "Armar / desarmar",
+          "home_disarm": "En casa / desarmar",
+          "arm": "Armar",
+          "home": "En casa",
+          "disarm": "Desarmar"
+        }
+      },
+      "sensitivity": {
+        "name": "Sensibilidad",
+        "state": {
+          "low": "Baja",
+          "medium": "Media",
+          "high": "Alta"
+        }
+      },
+      "operation_mode": {
+        "name": "Modo de operación",
+        "state": {
+          "sos": "SOS",
+          "control": "Control"
+        }
+      },
+      "siren_volume": {
+        "name": "Volumen de la sirena",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "control_areas": {
+        "name": "Permisos de control"
+      },
+      "pircam_resolution": {
+        "name": "Resolución de la foto",
+        "state": {
+          "1600x1200": "2 MP (1600×1200)",
+          "1280x960": "1 MP (1280×960)",
+          "640x480": "VGA (640×480)",
+          "320x240": "QVGA (320×240)",
+          "160x120": "QCIF (160×120)"
+        }
+      },
+      "pircam_transmission_path": {
+        "name": "Vía de transmisión de las fotos",
+        "state": {
+          "wifi": "RF-HD (Wi-Fi 2,4 GHz)",
+          "sub_1g": "RF (Sub-1G)"
+        }
+      },
+      "pircam_airfly_mode": {
+        "name": "Modo Airfly",
+        "state": {
+          "class_a": "Clase A (consumo ultra bajo)",
+          "class_b": "Clase B (normal)"
+        }
+      },
+      "pircam_trigger_interval": {
+        "name": "Intervalo entre disparos",
+        "state": {
+          "10": "10 s",
+          "30": "30 s",
+          "60": "60 s",
+          "120": "120 s"
+        }
+      },
+      "shock_sensitivity": {
+        "name": "Sensibilidad de golpes",
+        "state": {
+          "low": "Baja",
+          "medium": "Media",
+          "high": "Alta"
+        }
+      },
+      "keypad_backlight": {
+        "name": "Brillo de la pantalla",
+        "state": {
+          "off": "Apagado",
+          "low": "Mínimo",
+          "medium": "Medio",
+          "high": "Máximo"
+        }
+      },
+      "keypad_volume": {
+        "name": "Volumen del zumbador",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "keypad_lock_time": {
+        "name": "Tiempo de bloqueo",
+        "state": {
+          "3": "3 min",
+          "5": "5 min",
+          "10": "10 min",
+          "20": "20 min",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "180": "180 min"
+        }
+      },
+      "panic_operation_mode": {
+        "name": "Modo de operación",
+        "state": {
+          "panic": "Pánico",
+          "control": "Control",
+          "mute_fire_alarm": "Silenciar alarma de incendio"
+        }
+      },
+      "panic_alarm_type": {
+        "name": "Tipo de alarma",
+        "state": {
+          "intrusion": "Intrusión",
+          "fire": "Incendio",
+          "medical": "Emergencia médica",
+          "panic": "Pánico",
+          "gas": "Gas"
+        }
+      },
+      "panic_led_brightness": {
+        "name": "Brillo del LED",
+        "state": {
+          "off": "Apagado",
+          "low": "Mínimo",
+          "high": "Máximo"
+        }
+      },
+      "panic_anti_mispress": {
+        "name": "Prevención de pulsación accidental",
+        "state": {
+          "off": "Apagada (pulsación corta)",
+          "long_press": "Pulsación larga (2 s)",
+          "double_press": "Doble pulsación"
+        }
+      },
+      "tilt_delay": {
+        "name": "Retardo de alarma por inclinación",
+        "state": {
+          "1": "1 s",
+          "2": "2 s",
+          "3": "3 s",
+          "5": "5 s",
+          "10": "10 s",
+          "15": "15 s",
+          "20": "20 s",
+          "30": "30 s",
+          "45": "45 s",
+          "60": "60 s"
+        }
+      },
+      "tilt_angle": {
+        "name": "Ángulo de inclinación",
+        "state": {
+          "5": "5°",
+          "10": "10°",
+          "15": "15°",
+          "20": "20°",
+          "25": "25°"
+        }
+      },
+      "cam_preset": {
+        "name": "Posición"
+      },
+      "cam_sensitivity": {
+        "name": "Sensibilidad de detección"
+      },
+      "siren_beep_volume": {
+        "name": "Volumen de los pitidos",
+        "state": {
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "cam_light_scheme": {
+        "name": "Iluminación",
+        "state": {
+          "smart": "Inteligente (blanca si ve a alguien)",
+          "infrared": "Infrarroja",
+          "white": "Blanca"
+        }
+      },
+      "cam_white_mode": {
+        "name": "Modo de la luz blanca",
+        "state": {
+          "auto": "Automática",
+          "on": "Siempre prendida",
+          "off": "Apagada"
+        }
+      },
+      "cam_infrared_mode": {
+        "name": "Modo del infrarrojo",
+        "state": {
+          "auto": "Automático",
+          "on": "Siempre prendido",
+          "off": "Apagado"
+        }
+      },
+      "cam_day_night": {
+        "name": "Día/noche",
+        "state": {
+          "auto": "Automático",
+          "color": "Color",
+          "black_white": "Blanco y negro"
+        }
+      },
+      "cam_smart_sensitivity": {
+        "name": "Sensibilidad de personas y vehículos",
+        "state": {
+          "low": "Baja",
+          "medium": "Media",
+          "high": "Alta"
+        }
+      },
+      "nvr_record_mode": {
+        "name": "Modo de grabación",
+        "state": {
+          "auto": "Automática",
+          "on": "Siempre",
+          "off": "Apagada"
+        }
+      },
+      "nvr_reboot_day": {
+        "name": "Reinicio programado",
+        "state": {
+          "never": "Nunca",
+          "daily": "Todos los días",
+          "monday": "Lunes",
+          "tuesday": "Martes",
+          "wednesday": "Miércoles",
+          "thursday": "Jueves",
+          "friday": "Viernes",
+          "saturday": "Sábado",
+          "sunday": "Domingo"
+        }
+      },
+      "ptz_patrol": {
+        "name": "Recorrido",
+        "state": {
+          "stopped": "Detenido",
+          "scan_1": "Barrido 1",
+          "scan_2": "Barrido 2",
+          "scan_3": "Barrido 3",
+          "scan_4": "Barrido 4",
+          "scan_5": "Barrido 5",
+          "pattern_1": "Patrón 1",
+          "pattern_2": "Patrón 2",
+          "pattern_3": "Patrón 3",
+          "pattern_4": "Patrón 4",
+          "pattern_5": "Patrón 5",
+          "tour_1": "Recorrido 1",
+          "tour_2": "Recorrido 2",
+          "tour_3": "Recorrido 3",
+          "tour_4": "Recorrido 4",
+          "tour_5": "Recorrido 5",
+          "tour_6": "Recorrido 6",
+          "tour_7": "Recorrido 7",
+          "tour_8": "Recorrido 8"
+        }
+      }
+    },
+    "number": {
+      "entry_delay": {
+        "name": "Retardo de entrada"
+      },
+      "exit_delay": {
+        "name": "Retardo de salida"
+      },
+      "over_temperature_upper": {
+        "name": "Temperatura máxima"
+      },
+      "over_temperature_lower": {
+        "name": "Temperatura mínima"
+      },
+      "pulse_period": {
+        "name": "Período de conteo de pulsos"
+      },
+      "pulse_times": {
+        "name": "Cantidad de pulsos"
+      },
+      "pulse_sensitivity": {
+        "name": "Sensibilidad de pulso"
+      },
+      "siren_alarm_duration": {
+        "name": "Duración de la alarma"
+      },
+      "heartbeat_interval": {
+        "name": "Heartbeat (intervalo)"
+      },
+      "heartbeat_offline_times": {
+        "name": "Heartbeat (fallas antes de quedar sin conexión)"
+      },
+      "power_delay": {
+        "name": "Demora por corte de 220 V"
+      },
+      "pircam_snapshot_number": {
+        "name": "Fotos por disparo"
+      },
+      "pircam_snapshot_times": {
+        "name": "Fotos por ciclo de armado"
+      },
+      "pircam_manual_snapshots": {
+        "name": "Fotos a pedido"
+      },
+      "keypad_lock_times": {
+        "name": "Claves erróneas antes del bloqueo"
+      },
+      "watchdog_fail_times": {
+        "name": "Fallas del watchdog antes de reiniciar"
+      },
+      "hub_sound_volume": {
+        "name": "Volumen del parlante de la central"
+      },
+      "talkback_time_limit": {
+        "name": "Límite de tiempo del intercomunicador"
+      },
+      "cam_brightness": {
+        "name": "Brillo de la imagen"
+      },
+      "cam_contrast": {
+        "name": "Contraste de la imagen"
+      },
+      "cam_saturation": {
+        "name": "Saturación de la imagen"
+      },
+      "volume_speaker": {
+        "name": "Volumen del parlante"
+      },
+      "volume_microphone": {
+        "name": "Volumen del micrófono"
+      },
+      "volume_ring": {
+        "name": "Volumen del timbre"
+      },
+      "volume_talk": {
+        "name": "Volumen de la llamada"
+      },
+      "volume_alarm": {
+        "name": "Volumen de la alarma"
+      },
+      "screen_brightness": {
+        "name": "Brillo de la pantalla"
+      },
+      "screen_off_time": {
+        "name": "Apagado de la pantalla"
+      },
+      "cam_gamma": {
+        "name": "Gamma de la imagen"
+      },
+      "cam_hue": {
+        "name": "Tono de la imagen"
+      },
+      "cam_motion_threshold": {
+        "name": "Umbral de movimiento"
+      },
+      "nvr_low_space": {
+        "name": "Límite de poco espacio"
+      },
+      "nvr_keep_days": {
+        "name": "Días que se guardan (0: sin límite)"
+      },
+      "nvr_reboot_hour": {
+        "name": "Hora del reinicio programado"
+      },
+      "door_open_time": {
+        "name": "Segundos abierta antes de avisar"
+      },
+      "door_unlock_time": {
+        "name": "Segundos que abre la puerta"
+      },
+      "ptz_zoom": {
+        "name": "Zoom"
+      },
+      "ptz_speed": {
+        "name": "Velocidad de movimiento"
+      }
+    },
+    "event": {
+      "events": {
+        "name": "Eventos"
+      },
+      "doorbell": {
+        "name": "Timbre"
+      },
+      "keyfob": {
+        "name": "Tecla",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "arm_away": "Activar total",
+              "arm_home": "Activar parcial",
+              "disarm": "Desactivar",
+              "sos": "SOS"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "last_snapshot": {
+        "name": "Última foto"
+      },
+      "cam_last_detection": {
+        "name": "Última detección"
+      }
+    },
+    "button": {
+      "take_snapshot": {
+        "name": "Sacar foto"
+      },
+      "pircam_capture_test": {
+        "name": "Prueba de captura"
+      },
+      "pircam_wifi_test": {
+        "name": "Prueba RF-HD"
+      },
+      "ptz_up": {
+        "name": "Mover arriba"
+      },
+      "ptz_down": {
+        "name": "Mover abajo"
+      },
+      "ptz_left": {
+        "name": "Mover a la izquierda"
+      },
+      "ptz_right": {
+        "name": "Mover a la derecha"
+      },
+      "save_preset": {
+        "name": "Guardar posición actual"
+      },
+      "ptz_reset": {
+        "name": "Recalibrar movimiento"
+      },
+      "restart": {
+        "name": "Reiniciar"
+      },
+      "siren_test": {
+        "name": "Prueba de sirena (5 s)"
+      },
+      "siren_rfhd_test": {
+        "name": "Prueba RF-HD"
+      },
+      "sw_remove_mirror": {
+        "name": "Quitar espejado de puertos"
+      },
+      "sw_restart_poe": {
+        "name": "Reiniciar PoE"
+      },
+      "open_door": {
+        "name": "Abrir puerta"
+      },
+      "cancel_call": {
+        "name": "Cortar llamada"
+      },
+      "ptz_zoom_in": {
+        "name": "Acercar zoom"
+      },
+      "ptz_zoom_out": {
+        "name": "Alejar zoom"
+      },
+      "ptz_focus_near": {
+        "name": "Enfocar cerca"
+      },
+      "ptz_focus_far": {
+        "name": "Enfocar lejos"
+      },
+      "ptz_left_up": {
+        "name": "Mover arriba a la izquierda"
+      },
+      "ptz_right_up": {
+        "name": "Mover arriba a la derecha"
+      },
+      "ptz_left_down": {
+        "name": "Mover abajo a la izquierda"
+      },
+      "ptz_right_down": {
+        "name": "Mover abajo a la derecha"
+      }
+    },
+    "camera": {
+      "camera_sub": {
+        "name": "Baja resolución"
+      },
+      "camera_lens": {
+        "name": "Lente {name}"
+      },
+      "camera_lens_sub": {
+        "name": "Lente {name} baja resolución"
+      }
+    },
+    "siren": {
+      "cam_siren": {
+        "name": "Sirena"
+      }
+    },
+    "text": {
+      "sw_name": {
+        "name": "Equipo conectado"
+      },
+      "nvr_name": {
+        "name": "Nombre del canal"
+      }
+    },
+    "light": {
+      "cam_white_light": {
+        "name": "Luz blanca"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "Código incorrecto."
+    },
+    "no_hub_password": {
+      "message": "Falta la clave de la central o el código en las opciones de la integración."
+    },
+    "arm_failed": {
+      "message": "No se pudo cambiar el modo de la alarma: {error}"
+    },
+    "confirm_expired": {
+      "message": "No hay un armado rechazado para activar igual, o pasaron más de 2 minutos. Volvé a armar con el código."
+    },
+    "config_failed": {
+      "message": "No se pudo cambiar la configuración: {error}"
+    }
+  },
+  "services": {
+    "arm_with_confirmation": {
+      "name": "Armar con confirmación",
+      "description": "Arma el área. Si la central rechaza el armado, no falla: devuelve si armó y los motivos, para poder preguntar \"¿Activar igual?\".",
+      "fields": {
+        "mode": {
+          "name": "Modo",
+          "description": "Total (away) o parcial (home)."
+        },
+        "code": {
+          "name": "Código",
+          "description": "Código de Home Assistant configurado en la integración."
+        },
+        "force": {
+          "name": "Activar igual",
+          "description": "Arma aunque la central avise (zonas abiertas, tamper, batería baja)."
+        }
+      }
+    },
+    "confirm_arm": {
+      "name": "Activar igual",
+      "description": "Arma igual el último armado que la central rechazó. Solo funciona durante 2 minutos después del rechazo y no pide el código de nuevo."
+    },
+    "cancel_arm": {
+      "name": "No activar",
+      "description": "Descarta el último armado rechazado y su notificación."
+    },
+    "local_query": {
+      "name": "Leer de un equipo local (avanzado)",
+      "description": "Llama a una función de lectura de un equipo local y devuelve la respuesta tal cual, con las claves ocultas. Para administradores: sirve para informar cómo contesta un modelo nuevo.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrada",
+          "description": "Identificador de la entrada de la integración. Vacío: la primera central local."
+        },
+        "method": {
+          "name": "Función",
+          "description": "Por ejemplo magicBox.getDeviceType."
+        },
+        "params": {
+          "name": "Parámetros",
+          "description": "Parámetros de la función, si los necesita."
+        },
+        "object": {
+          "name": "Objeto",
+          "description": "Número de un objeto ya creado en el equipo."
+        },
+        "instance": {
+          "name": "Instancia",
+          "description": "Función que crea el objeto, si la llamada lo necesita."
+        },
+        "instance_params": {
+          "name": "Parámetros de la instancia",
+          "description": "Parámetros para crear el objeto."
+        },
+        "allow_write": {
+          "name": "Permitir cambios",
+          "description": "Acepta también una lista corta de funciones que cambian ajustes. Usalo solo si sabés qué hace la función."
+        }
+      }
+    },
+    "check_firmware": {
+      "name": "Buscar firmware nuevo",
+      "description": "Consulta ahora la página de Dahua, sin esperar el plazo elegido. No instala nada.",
+      "fields": {
+        "entry_id": {
+          "name": "Equipo",
+          "description": "Opcional. Sin elegir, busca para todos."
+        }
+      }
+    },
+    "ptz_goto": {
+      "name": "Apuntar la cámara",
+      "description": "Lleva un domo con zoom óptico a una posición exacta. Lo que dejes vacío queda como está.",
+      "fields": {
+        "pan": {
+          "name": "Ángulo horizontal",
+          "description": "De 0 a 360°."
+        },
+        "tilt": {
+          "name": "Ángulo vertical",
+          "description": "La cámara lo limita a su propio rango."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Aumentos; 1 es sin zoom."
+        }
+      }
+    }
+  },
+  "selector": {
+    "arm_mode": {
+      "options": {
+        "away": "Total",
+        "home": "Parcial"
+      }
+    },
+    "firmware_check": {
+      "options": {
+        "m3": "Cada 3 meses",
+        "m6": "Cada 6 meses",
+        "m12": "Una vez por año",
+        "never": "Nunca"
+      }
+    }
+  },
+  "device": {
+    "external_input": {
+      "name": "{name} entrada auxiliar"
+    },
+    "hub_local": {
+      "name": "Central {model} (Local)"
+    },
+    "switch_port": {
+      "name": "Puerto {port}"
+    },
+    "recorder_channel": {
+      "name": "Canal {channel}"
+    },
+    "recorder_channel_named": {
+      "name": "Canal {channel} · {name}"
+    }
+  },
+  "issues": {
+    "hub_not_shared": {
+      "title": "Central no compartida",
+      "description": "La central {name} ya no está compartida en DoLynk, así que Home Assistant no puede leerla. Para volver a vincularla, compartila de nuevo desde DMSS: este aviso se borra solo cuando vuelva a estar compartida."
+    },
+    "firmware_update": {
+      "title": "Firmware nuevo disponible ({count})",
+      "fix_flow": {
+        "step": {
+          "choose": {
+            "title": "Firmware nuevo disponible ({count})",
+            "description": "Hay versiones nuevas publicadas por Dahua. Se actualizan desde DMSS.\n\n{details}\n\nSi DMSS dice que un equipo ya está al día, Dahua todavía no ofrece esa versión por la app: el archivo oficial está en el enlace. Antes de instalar un archivo a mano, confirmá que corresponda a tu equipo.\n\nLos que ignores vuelven a aparecer al cumplirse el plazo de búsqueda elegido, si siguen sin actualizar.\n\n**La actualización corre por cuenta y riesgo del usuario.** Un corte de energía, una falla o un archivo equivocado pueden dejar el equipo inutilizado. Ni esta integración ni su autor se hacen responsables por los daños que pueda causar.",
+            "data": {
+              "devices": "Equipos a ignorar"
+            },
+            "submit": "Ignorar los elegidos"
+          }
+        },
+        "error": {
+          "choose_one": "Elegí al menos un equipo."
+        },
+        "abort": {
+          "some_left": "Listo. Quedan {count} equipos con aviso."
+        }
+      }
+    }
+  }
+}

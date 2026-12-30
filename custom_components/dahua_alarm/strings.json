@@ -1,0 +1,1660 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Dahua All-in-One",
+        "description": "Any Dahua device is added the same way: alarm hubs, cameras, recorders, door phones, monitors and switches.",
+        "menu_options": {
+          "scan": "Search the network (recommended)",
+          "address": "By IP address",
+          "cloud": "Through DoLynk (cloud)"
+        }
+      },
+      "cloud": {
+        "title": "DoLynk",
+        "description": "Enter the credentials of your Open IoT product in DoLynk Developer (Product Management → Product Overview → AK/SK Info). They are stored only in your Home Assistant.",
+        "data": {
+          "access_key": "AccessKey",
+          "secret_key": "SecretAccessKey",
+          "product_id": "Product ID",
+          "region": "Server region"
+        }
+      },
+      "local": {
+        "title": "User and password of the device",
+        "description": "Enter the device's own user and password. Leave port 5000 unless you changed it: cameras are detected automatically. They are stored only in your Home Assistant. To change settings from Home Assistant the user must be an administrator of the device.",
+        "data": {
+          "local_host": "IP address",
+          "local_port": "Port",
+          "local_user": "User",
+          "local_password": "Password"
+        }
+      },
+      "add_hub": {
+        "title": "Add alarm hub or camera",
+        "description": "Choose the alarm hub or camera that this entry will manage. Your credentials are reused from the first entry.",
+        "data": {
+          "device_ids": "Device"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Update the password",
+        "description": "{title} rejected the saved password or key. Enter the new one: entities and settings are kept.",
+        "data": {
+          "local_password": "Password",
+          "secret_key": "SecretAccessKey"
+        }
+      },
+      "switch": {
+        "title": "Managed switch",
+        "description": "Enter the switch IP and the password of its web page (user admin). They are stored only in your Home Assistant.",
+        "data": {
+          "local_host": "IP address",
+          "local_password": "Password"
+        }
+      },
+      "scan": {
+        "title": "Search the network",
+        "description": "Leave it empty to search the network Home Assistant is on. If the devices are on another network, enter any IP address of that network, for example 192.168.20.1. One network at a time.",
+        "data": {
+          "network": "Network to search (optional)"
+        }
+      },
+      "devices": {
+        "title": "Devices found",
+        "description": "Tick the devices to add. The ones in the first list can go together if they share the same user and password. Switches are listed apart because they only ask for a password. Only what this integration can handle is shown.",
+        "data": {
+          "local_host": "Devices (user and password)",
+          "switches": "Switches (password only)"
+        }
+      },
+      "several": {
+        "title": "User and password",
+        "description": "They will be used for:\n{devices}\n\nIf one fails, the rest are added anyway and only the missing ones stay on this list.",
+        "data": {
+          "local_user": "User",
+          "local_password": "Password"
+        }
+      },
+      "areas": {
+        "title": "Name and assign",
+        "description": "Name and area of each device you are adding.",
+        "sections": {
+          "device_1": {
+            "name": "{device_1}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_2": {
+            "name": "{device_2}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_3": {
+            "name": "{device_3}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_4": {
+            "name": "{device_4}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_5": {
+            "name": "{device_5}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_6": {
+            "name": "{device_6}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_7": {
+            "name": "{device_7}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_8": {
+            "name": "{device_8}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_9": {
+            "name": "{device_9}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_10": {
+            "name": "{device_10}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_11": {
+            "name": "{device_11}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          },
+          "device_12": {
+            "name": "{device_12}",
+            "data": {
+              "name": "Device name",
+              "area_id": "Area"
+            }
+          }
+        }
+      },
+      "address": {
+        "title": "By IP address",
+        "description": "Enter the IP address of the device. What it is gets detected automatically.",
+        "data": {
+          "local_host": "IP address"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "DoLynk rejected the credentials. Check the Home Assistant log for the error code.",
+      "cannot_connect": "Could not connect to DoLynk.",
+      "invalid_auth_local": "The device rejected the user or password.",
+      "cannot_connect_local": "Could not connect to the device at that address and port.",
+      "closed_local": "The device closed the connection without answering. This model may not support the local connection on that port.",
+      "switch_locked": "The switch locked its user after several failed logins. Wait a few minutes and try again.",
+      "switch_busy": "The switch has no free sessions. Close its web page and try again.",
+      "cannot_connect_switch": "Could not connect to a Dahua managed switch at that address.",
+      "nothing_selected": "Select at least one device.",
+      "some_failed": "Some devices could not be added. Check the Home Assistant log for the reason of each one.",
+      "not_supported": "This Dahua device cannot be handled by this integration.",
+      "invalid_network": "Enter an IP address of your own network, for example 192.168.20.1.",
+      "no_devices_found": "No new devices were found on that network. Try the IP address of another network, or close this window and add the device with \"By IP address\"."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "no_hubs_left": "There are no more alarm hubs or cameras available to add.",
+      "cannot_connect": "Could not connect to DoLynk.",
+      "reauth_successful": "The password was updated.",
+      "not_supported": "This Dahua device cannot be handled by this integration."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "description": "Alarm hubs are discovered automatically. To use only some of them, enter their serial numbers separated by commas. To arm and disarm from Home Assistant, enter the alarm hub password and a Home Assistant code; the panel will ask for this code to arm and to disarm.",
+        "data": {
+          "scan_interval": "DoLynk polling interval (seconds)",
+          "device_ids": "Alarm hub serial numbers (optional)",
+          "hub_password": "Alarm hub password (to arm and disarm)",
+          "code": "Home Assistant code to arm and disarm",
+          "force_arm": "Force arming even with open zones",
+          "force_arm_automation": "Force arming when an automation arms (without asking)",
+          "arm_unanswered": "Arm anyway if nobody answers the pop-up within 2 minutes"
+        },
+        "data_description": {
+          "scan_interval": "Suggested: 60. Dahua recommends 60 seconds or more; a lower value updates faster, but DoLynk may reject or limit the requests."
+        }
+      },
+      "local": {
+        "title": "Local connection",
+        "description": "Device IP, port and user. Leave the password empty to keep the current one. On an alarm hub, enter a code to be able to arm and disarm; without a code, the panels are read-only.",
+        "data": {
+          "local_host": "IP address",
+          "local_port": "Port",
+          "local_user": "User",
+          "local_password": "New password (optional)",
+          "code": "Home Assistant code to arm and disarm",
+          "force_arm": "Force arming even with open zones",
+          "force_arm_automation": "Force arming when an automation arms (without asking)",
+          "arm_unanswered": "Arm anyway if nobody answers the pop-up within 2 minutes",
+          "firmware_check": "Check for new firmware (all devices)"
+        },
+        "data_description": {
+          "firmware_check": "This is a general setting: it applies to every Dahua device, wherever you change it. Checks the Dahua website. If there is a newer version, a notice tells you to update from DMSS. If you ignore it, it appears again after this period."
+        }
+      },
+      "camera": {
+        "title": "Camera",
+        "description": "How often DoLynk is polled. For live video, also add the camera as \"Directly on the local network\".",
+        "data": {
+          "scan_interval": "DoLynk polling interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "Suggested: 60. Dahua recommends 60 seconds or more; a lower value updates faster, but DoLynk may reject or limit the requests."
+        }
+      },
+      "switch": {
+        "title": "Managed switch",
+        "description": "Switch IP address. Leave the password empty to keep the current one.",
+        "data": {
+          "local_host": "IP address",
+          "local_password": "New password (optional)",
+          "firmware_check": "Check for new firmware (all devices)"
+        },
+        "data_description": {
+          "firmware_check": "This is a general setting: it applies to every Dahua device, wherever you change it. Checks the Dahua website. If there is a newer version, a notice tells you to update from DMSS. If you ignore it, it appears again after this period."
+        }
+      }
+    },
+    "error": {
+      "code_required": "If you enter the alarm hub password, you must also set a code."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "signal_level": {
+        "name": "Signal (bars)"
+      },
+      "signal_raw": {
+        "name": "Signal (hub value)"
+      },
+      "signal": {
+        "name": "Signal (dBm)"
+      },
+      "voltage": {
+        "name": "Voltage"
+      },
+      "bypass": {
+        "name": "Bypass mode",
+        "state": {
+          "active": "Normal",
+          "disable_tamper": "Tamper bypassed",
+          "bypassed": "Bypassed"
+        }
+      },
+      "hub_wifi_level": {
+        "name": "Wi-Fi signal level"
+      },
+      "hub_cellular_signal": {
+        "name": "4G signal"
+      },
+      "hub_rf_noise_floor": {
+        "name": "RF noise floor"
+      },
+      "hub_rf_hd_noise_floor": {
+        "name": "RF-HD noise floor"
+      },
+      "hub_active_network": {
+        "name": "Network in use",
+        "state": {
+          "ethernet": "Ethernet",
+          "wifi": "Wi-Fi",
+          "mobile": "Mobile network"
+        }
+      },
+      "hub_battery": {
+        "name": "Battery"
+      },
+      "hub_wifi_signal": {
+        "name": "Wi-Fi signal"
+      },
+      "hub_gsm_signal": {
+        "name": "Mobile network signal"
+      },
+      "cam_wifi": {
+        "name": "Wi-Fi signal (0 to 5)"
+      },
+      "cam_sd_status": {
+        "name": "SD card",
+        "state": {
+          "normal": "Normal",
+          "empty": "No card",
+          "abnormal": "Faulty",
+          "recovering": "Formatting",
+          "needinit": "Needs formatting"
+        }
+      },
+      "cam_sd_used": {
+        "name": "SD card used"
+      },
+      "sw_poe_used": {
+        "name": "PoE power"
+      },
+      "sw_poe_remaining": {
+        "name": "PoE power remaining"
+      },
+      "sw_poe_available": {
+        "name": "PoE power available"
+      },
+      "sw_poe_total": {
+        "name": "PoE power total"
+      },
+      "sw_booted": {
+        "name": "Last restart"
+      },
+      "sw_speed": {
+        "name": "Link speed"
+      },
+      "sw_received": {
+        "name": "Traffic from the device"
+      },
+      "sw_sent": {
+        "name": "Traffic to the device"
+      },
+      "sw_errors": {
+        "name": "Packets with errors"
+      },
+      "sw_poe_power": {
+        "name": "PoE power"
+      },
+      "intercom_call": {
+        "name": "Call",
+        "state": {
+          "idle": "No call",
+          "ringing": "Ringing",
+          "answered": "Answered",
+          "missed": "Missed"
+        }
+      },
+      "nvr_disk": {
+        "name": "Disk",
+        "state": {
+          "normal": "Normal",
+          "empty": "No disk",
+          "abnormal": "Faulty"
+        }
+      },
+      "nvr_disk_used": {
+        "name": "Disk used"
+      },
+      "nvr_disk_total": {
+        "name": "Disk capacity"
+      },
+      "nvr_cpu": {
+        "name": "CPU usage"
+      },
+      "nvr_memory": {
+        "name": "Memory usage"
+      },
+      "nvr_connected": {
+        "name": "Cameras connected"
+      },
+      "nvr_recording": {
+        "name": "Cameras recording"
+      },
+      "nvr_oldest": {
+        "name": "Oldest recording"
+      },
+      "nvr_camera": {
+        "name": "Camera"
+      },
+      "equipment_model": {
+        "name": "Model"
+      },
+      "ptz_pan": {
+        "name": "Pan"
+      },
+      "ptz_tilt": {
+        "name": "Tilt"
+      },
+      "over_temperature_upper": {
+        "name": "Maximum temperature"
+      },
+      "over_temperature_lower": {
+        "name": "Minimum temperature"
+      }
+    },
+    "binary_sensor": {
+      "sia_report": {
+        "name": "SIA reporting (receiver 1)"
+      },
+      "hub_tamper": {
+        "name": "Tamper",
+        "state": {
+          "on": "Open",
+          "off": "Closed"
+        }
+      },
+      "hub_external_power": {
+        "name": "External power",
+        "state": {
+          "on": "Connected",
+          "off": "Disconnected"
+        }
+      },
+      "hub_sim": {
+        "name": "SIM card",
+        "state": {
+          "on": "SIM inserted",
+          "off": "No SIM"
+        }
+      },
+      "hub_ethernet": {
+        "name": "Ethernet"
+      },
+      "hub_wifi": {
+        "name": "Wi-Fi connected"
+      },
+      "hub_gsm": {
+        "name": "Mobile network connected"
+      },
+      "door": {
+        "name": "Door"
+      },
+      "alarm": {
+        "name": "Alarm"
+      },
+      "tamper": {
+        "name": "Tamper",
+        "state": {
+          "on": "Open",
+          "off": "Closed"
+        }
+      },
+      "online": {
+        "name": "Online"
+      },
+      "fault_intrusion_detector_activated": {
+        "name": "Prevents arming: intrusion detector activated"
+      },
+      "fault_holdup_device_activated": {
+        "name": "Prevents arming: hold-up device activated"
+      },
+      "fault_movement_detector_masked": {
+        "name": "Prevents arming: motion detector masked"
+      },
+      "fault_movement_detector_range_reduction": {
+        "name": "Prevents arming: detector range reduced"
+      },
+      "fault_intrusion_detector_fault": {
+        "name": "Prevents arming: intrusion detector fault"
+      },
+      "fault_tamper_condition": {
+        "name": "Prevents arming: tamper"
+      },
+      "fault_interconnection_faults": {
+        "name": "Prevents arming: interconnection fault"
+      },
+      "fault_primary_power_source_fault": {
+        "name": "Prevents arming: primary power fault"
+      },
+      "fault_alternative_power_source_fault": {
+        "name": "Prevents arming: backup power fault"
+      },
+      "fault_alternative_power_loss": {
+        "name": "Prevents arming: backup power lost"
+      },
+      "fault_alternative_power_low": {
+        "name": "Prevents arming: backup battery low"
+      },
+      "fault_alarm_transmission_system_fault": {
+        "name": "Prevents arming: alarm transmission system fault"
+      },
+      "fault_warning_device_fault": {
+        "name": "Prevents arming: siren fault"
+      },
+      "fault_alarm_server_connect_fault": {
+        "name": "Prevents arming: no connection to alarm server"
+      },
+      "fault_sia_connect_fault": {
+        "name": "Prevents arming: no SIA connection"
+      },
+      "fault_ats_fault": {
+        "name": "Prevents arming: ATS fault"
+      },
+      "fault_atp_primary_fault": {
+        "name": "Prevents arming: primary ATP fault"
+      },
+      "fault_atp_alternative_fault": {
+        "name": "Prevents arming: backup ATP fault"
+      },
+      "fault_hub_on_ap_mode": {
+        "name": "Prevents arming: hub in AP mode"
+      },
+      "external_tamper": {
+        "state": {
+          "on": "Open",
+          "off": "Closed"
+        }
+      },
+      "fault_mobile_network_failure": {
+        "name": "Prevents arming: mobile network failure"
+      },
+      "fault_net_3g_connect_fault": {
+        "name": "Prevents arming: no 4G connection"
+      },
+      "fault_net_eth_connect_fault": {
+        "name": "Prevents arming: no Ethernet connection"
+      },
+      "fault_net_wifi_connect_fault": {
+        "name": "Prevents arming: no Wi-Fi connection"
+      },
+      "fault_wifi_network_failure": {
+        "name": "Prevents arming: Wi-Fi network failure"
+      },
+      "fault_wired_network_failure": {
+        "name": "Prevents arming: wired network failure"
+      },
+      "cam_motion": {
+        "name": "Motion"
+      },
+      "cam_person": {
+        "name": "Person"
+      },
+      "cam_pet": {
+        "name": "Pet"
+      },
+      "cam_vehicle": {
+        "name": "Vehicle"
+      },
+      "cam_sound": {
+        "name": "Abnormal sound"
+      },
+      "sw_linked": {
+        "name": "Connected"
+      },
+      "sw_blocked": {
+        "name": "Blocked by loop"
+      },
+      "sw_mirror": {
+        "name": "Port mirroring"
+      },
+      "cam_line": {
+        "name": "Line crossing"
+      },
+      "cam_region": {
+        "name": "Intrusion"
+      },
+      "cam_blind": {
+        "name": "Camera covered"
+      },
+      "intercom_door": {
+        "name": "Door"
+      },
+      "nvr_recording": {
+        "name": "Recording"
+      },
+      "cam_rule_detected": {
+        "name": "{rule}"
+      }
+    },
+    "switch": {
+      "external_input": {
+        "name": "Auxiliary input enabled"
+      },
+      "led": {
+        "name": "LED indicator"
+      },
+      "chime": {
+        "name": "Door chime"
+      },
+      "zone_24h": {
+        "name": "24-hour zone"
+      },
+      "siren_linkage": {
+        "name": "Sounds the siren"
+      },
+      "record": {
+        "name": "Record on alarm"
+      },
+      "over_temperature_alarm": {
+        "name": "Temperature alarm"
+      },
+      "home_mode": {
+        "name": "Active in Home mode"
+      },
+      "home_mode_delay": {
+        "name": "Delay in Home mode"
+      },
+      "away_mode": {
+        "name": "Active in Away mode"
+      },
+      "away_mode_delay": {
+        "name": "Delay in Away mode"
+      },
+      "siren_alarm_led": {
+        "name": "Alarm LED"
+      },
+      "siren_exp_power_check": {
+        "name": "Check external power"
+      },
+      "fn_led_global": {
+        "name": "Global LED"
+      },
+      "fn_attenuation_mode": {
+        "name": "Attenuation mode"
+      },
+      "fn_system_status_check": {
+        "name": "System status check"
+      },
+      "fn_main_power_fault": {
+        "name": "Mains power failure detection"
+      },
+      "fn_chassis_intrusion": {
+        "name": "Hub tamper detection"
+      },
+      "fn_cloud_platform": {
+        "name": "Cloud connection detection"
+      },
+      "fn_network_failure": {
+        "name": "Wired and Wi-Fi network failure"
+      },
+      "fn_mobile_network_failure": {
+        "name": "Mobile network failure"
+      },
+      "fn_rf_jamming": {
+        "name": "RF jamming detection"
+      },
+      "fn_disable_beep": {
+        "name": "Mute hub beeps"
+      },
+      "tamper_alarm": {
+        "name": "Hub tamper alarm"
+      },
+      "tamper_siren": {
+        "name": "Siren on hub tamper"
+      },
+      "tamper_siren_disarmed": {
+        "name": "Siren on tamper while disarmed"
+      },
+      "sos": {
+        "name": "SOS button"
+      },
+      "external_input_plus": {
+        "name": "Auxiliary input enabled"
+      },
+      "door_sensor": {
+        "name": "Door sensor connected"
+      },
+      "shock_sensor": {
+        "name": "Shock detector"
+      },
+      "shock_ignore_simple": {
+        "name": "Ignore single impacts"
+      },
+      "shock_siren": {
+        "name": "Shock: sounds the siren"
+      },
+      "tilt_sensor": {
+        "name": "Tilt detector"
+      },
+      "tilt_siren": {
+        "name": "Tilt: sounds the siren"
+      },
+      "keypad_beep": {
+        "name": "Arming and delay sound"
+      },
+      "keypad_arm_without_code": {
+        "name": "Arm without code"
+      },
+      "keypad_card_reader": {
+        "name": "Card reader"
+      },
+      "keypad_lock": {
+        "name": "Lock after wrong codes"
+      },
+      "keypad_button_fire": {
+        "name": "Fire button"
+      },
+      "keypad_button_fire_siren": {
+        "name": "Fire button siren"
+      },
+      "keypad_button_emergency": {
+        "name": "Emergency button"
+      },
+      "keypad_button_emergency_siren": {
+        "name": "Emergency button siren"
+      },
+      "keypad_button_medical": {
+        "name": "Medical button"
+      },
+      "keypad_button_medical_siren": {
+        "name": "Medical button siren"
+      },
+      "fn_arming_with_fault": {
+        "name": "Arm with faults"
+      },
+      "fn_wired_network_failure": {
+        "name": "Wired network failure"
+      },
+      "fn_wifi_network_failure": {
+        "name": "Wi-Fi network failure"
+      },
+      "fn_arc_offline": {
+        "name": "Alarm receiving center (ARC) offline"
+      },
+      "sia_report": {
+        "name": "SIA reporting (receiver 1)"
+      },
+      "fn_external_watchdog": {
+        "name": "External watchdog"
+      },
+      "fn_maintenance_mode": {
+        "name": "Maintenance mode"
+      },
+      "cam_motion_detect": {
+        "name": "Motion detection"
+      },
+      "cam_smd_human": {
+        "name": "Person detection"
+      },
+      "cam_smd_animal": {
+        "name": "Pet detection"
+      },
+      "cam_smd_vehicle": {
+        "name": "Vehicle detection"
+      },
+      "cam_smart_track": {
+        "name": "Auto tracking"
+      },
+      "cam_privacy": {
+        "name": "Privacy mode"
+      },
+      "cam_local_record": {
+        "name": "Recording on camera"
+      },
+      "cam_infrared": {
+        "name": "Infrared light"
+      },
+      "cam_white_light": {
+        "name": "White light"
+      },
+      "cam_wdr": {
+        "name": "Wide dynamic range (WDR)"
+      },
+      "cam_microphone": {
+        "name": "Microphone"
+      },
+      "cam_noise_filter": {
+        "name": "Microphone noise filter"
+      },
+      "cam_play_sound": {
+        "name": "Camera sounds"
+      },
+      "cam_abnormal_sound": {
+        "name": "Abnormal sound detection"
+      },
+      "cam_linkage_siren": {
+        "name": "Siren on detection"
+      },
+      "cam_link_dev_alarm": {
+        "name": "Sound alarm on detection"
+      },
+      "cam_cruise": {
+        "name": "Automatic patrol"
+      },
+      "cam_flip": {
+        "name": "Flip image"
+      },
+      "siren_beep": {
+        "name": "Arming and delay sound"
+      },
+      "siren_beep_arming": {
+        "name": "Arming and disarming sound"
+      },
+      "siren_beep_delay": {
+        "name": "Entry and exit sound"
+      },
+      "siren_arm_led": {
+        "name": "Armed LED"
+      },
+      "siren_talkback": {
+        "name": "Intercom"
+      },
+      "siren_panic": {
+        "name": "Panic button"
+      },
+      "siren_panic_siren": {
+        "name": "Panic button siren"
+      },
+      "siren_panic_record": {
+        "name": "Record on panic button"
+      },
+      "hub_alarm_sound": {
+        "name": "Hub alarm sound"
+      },
+      "hub_voice_prompts": {
+        "name": "Hub voice prompts"
+      },
+      "talkback_service": {
+        "name": "Intercom service"
+      },
+      "sw_poe": {
+        "name": "PoE"
+      },
+      "sw_poe_watchdog": {
+        "name": "PoE watchdog"
+      },
+      "phone_silence": {
+        "name": "Do not disturb"
+      },
+      "ring_sound": {
+        "name": "Ring sound"
+      },
+      "screen_always_on": {
+        "name": "Screen always on"
+      },
+      "cam_mirror": {
+        "name": "Mirror image"
+      },
+      "cam_time_title": {
+        "name": "Date and time on the image"
+      },
+      "cam_name_title": {
+        "name": "Name on the image"
+      },
+      "nvr_alert_no_disk": {
+        "name": "Alert: no disk"
+      },
+      "nvr_beep_no_disk": {
+        "name": "Buzzer: no disk"
+      },
+      "nvr_alert_disk_failure": {
+        "name": "Alert: disk failure"
+      },
+      "nvr_beep_disk_failure": {
+        "name": "Buzzer: disk failure"
+      },
+      "nvr_alert_disk_space": {
+        "name": "Alert: low space"
+      },
+      "nvr_beep_disk_space": {
+        "name": "Buzzer: low space"
+      },
+      "nvr_alert_network": {
+        "name": "Alert: network down"
+      },
+      "nvr_beep_network": {
+        "name": "Buzzer: network down"
+      },
+      "nvr_alert_ip": {
+        "name": "Alert: IP conflict"
+      },
+      "nvr_beep_ip": {
+        "name": "Buzzer: IP conflict"
+      },
+      "nvr_alert_login": {
+        "name": "Alert: failed logins"
+      },
+      "nvr_beep_login": {
+        "name": "Buzzer: failed logins"
+      },
+      "nvr_sync_clock": {
+        "name": "Keep on time with Home Assistant"
+      },
+      "nvr_overwrite": {
+        "name": "Overwrite old recordings"
+      },
+      "nvr_auto_h265": {
+        "name": "Switch added cameras to H.265"
+      },
+      "door_open_alarm": {
+        "name": "Alarm: door left open"
+      },
+      "door_break_in_alarm": {
+        "name": "Alarm: forced door"
+      },
+      "door_duress_alarm": {
+        "name": "Alarm: duress opening"
+      },
+      "cam_rule": {
+        "name": "Rule: {rule}"
+      },
+      "ptz_idle": {
+        "name": "Return to its task when idle"
+      }
+    },
+    "select": {
+      "accessory_state": {
+        "name": "Accessory state",
+        "state": {
+          "enabled": "Enabled",
+          "tamper_disabled": "Tamper disabled",
+          "disabled": "Disabled (permanent)"
+        }
+      },
+      "transmit_power": {
+        "name": "Transmit power",
+        "state": {
+          "auto": "Automatic",
+          "low": "Low",
+          "high": "High"
+        }
+      },
+      "wiring_type": {
+        "name": "Wiring type",
+        "state": {
+          "nc": "Normally closed (NC)",
+          "no": "Normally open (NO)",
+          "pulse": "Pulse"
+        }
+      },
+      "input_type": {
+        "name": "Input type",
+        "state": {
+          "sensor": "Detector (alarm)",
+          "tamper": "Tamper",
+          "keyswitch": "Keyswitch (arm/disarm)"
+        }
+      },
+      "alarm_type": {
+        "name": "Alarm type",
+        "state": {
+          "intrusion": "Intrusion",
+          "fire": "Fire",
+          "medical": "Medical",
+          "panic": "Panic",
+          "gas": "Gas",
+          "water_leakage": "Water leak"
+        }
+      },
+      "siren_volume": {
+        "name": "Siren volume",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "keyswitch_mode": {
+        "name": "Keyswitch mode",
+        "state": {
+          "open_times": "By openings",
+          "keyswitch_status": "By keyswitch state"
+        }
+      },
+      "keyswitch_action": {
+        "name": "Keyswitch action",
+        "state": {
+          "arm_disarm": "Arm / disarm",
+          "home_disarm": "Home / disarm",
+          "arm": "Arm",
+          "home": "Home",
+          "disarm": "Disarm"
+        }
+      },
+      "sensitivity": {
+        "name": "Sensitivity",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "operation_mode": {
+        "name": "Operation mode",
+        "state": {
+          "sos": "SOS",
+          "control": "Control"
+        }
+      },
+      "control_areas": {
+        "name": "Control permissions"
+      },
+      "pircam_resolution": {
+        "name": "Snapshot resolution",
+        "state": {
+          "1600x1200": "2 MP (1600×1200)",
+          "1280x960": "1 MP (1280×960)",
+          "640x480": "VGA (640×480)",
+          "320x240": "QVGA (320×240)",
+          "160x120": "QCIF (160×120)"
+        }
+      },
+      "pircam_transmission_path": {
+        "name": "Snapshot transmission channel",
+        "state": {
+          "wifi": "RF-HD (Wi-Fi 2.4 GHz)",
+          "sub_1g": "RF (Sub-1G)"
+        }
+      },
+      "pircam_airfly_mode": {
+        "name": "Airfly mode",
+        "state": {
+          "class_a": "Class A (ultra-low power)",
+          "class_b": "Class B (normal)"
+        }
+      },
+      "pircam_trigger_interval": {
+        "name": "Interval between alarms",
+        "state": {
+          "10": "10 s",
+          "30": "30 s",
+          "60": "60 s",
+          "120": "120 s"
+        }
+      },
+      "shock_sensitivity": {
+        "name": "Shock sensitivity",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "keypad_backlight": {
+        "name": "Backlight brightness",
+        "state": {
+          "off": "Off",
+          "low": "Lowest",
+          "medium": "Moderate",
+          "high": "Highest"
+        }
+      },
+      "keypad_volume": {
+        "name": "Buzzer volume",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "keypad_lock_time": {
+        "name": "Lock time",
+        "state": {
+          "3": "3 min",
+          "5": "5 min",
+          "10": "10 min",
+          "20": "20 min",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "180": "180 min"
+        }
+      },
+      "panic_operation_mode": {
+        "name": "Operation mode",
+        "state": {
+          "panic": "Panic",
+          "control": "Control",
+          "mute_fire_alarm": "Mute fire alarm"
+        }
+      },
+      "panic_alarm_type": {
+        "name": "Alarm type",
+        "state": {
+          "intrusion": "Intrusion",
+          "fire": "Fire",
+          "medical": "Medical",
+          "panic": "Panic",
+          "gas": "Gas"
+        }
+      },
+      "panic_led_brightness": {
+        "name": "LED brightness",
+        "state": {
+          "off": "Off",
+          "low": "Lowest",
+          "high": "Highest"
+        }
+      },
+      "panic_anti_mispress": {
+        "name": "Accidental press prevention",
+        "state": {
+          "off": "Off (short press)",
+          "long_press": "Long press (2 s)",
+          "double_press": "Double press"
+        }
+      },
+      "tilt_delay": {
+        "name": "Tilt alarm delay",
+        "state": {
+          "1": "1 s",
+          "2": "2 s",
+          "3": "3 s",
+          "5": "5 s",
+          "10": "10 s",
+          "15": "15 s",
+          "20": "20 s",
+          "30": "30 s",
+          "45": "45 s",
+          "60": "60 s"
+        }
+      },
+      "tilt_angle": {
+        "name": "Tilt angle",
+        "state": {
+          "5": "5°",
+          "10": "10°",
+          "15": "15°",
+          "20": "20°",
+          "25": "25°"
+        }
+      },
+      "cam_preset": {
+        "name": "Position"
+      },
+      "cam_sensitivity": {
+        "name": "Detection sensitivity"
+      },
+      "siren_beep_volume": {
+        "name": "Beep volume",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "cam_light_scheme": {
+        "name": "Lighting",
+        "state": {
+          "smart": "Smart (white when it sees someone)",
+          "infrared": "Infrared",
+          "white": "White"
+        }
+      },
+      "cam_white_mode": {
+        "name": "White light mode",
+        "state": {
+          "auto": "Automatic",
+          "on": "Always on",
+          "off": "Off"
+        }
+      },
+      "cam_infrared_mode": {
+        "name": "Infrared mode",
+        "state": {
+          "auto": "Automatic",
+          "on": "Always on",
+          "off": "Off"
+        }
+      },
+      "cam_day_night": {
+        "name": "Day/night",
+        "state": {
+          "auto": "Automatic",
+          "color": "Color",
+          "black_white": "Black and white"
+        }
+      },
+      "cam_smart_sensitivity": {
+        "name": "Person and vehicle sensitivity",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "nvr_record_mode": {
+        "name": "Recording mode",
+        "state": {
+          "auto": "Automatic",
+          "on": "Always",
+          "off": "Off"
+        }
+      },
+      "nvr_reboot_day": {
+        "name": "Scheduled restart",
+        "state": {
+          "never": "Never",
+          "daily": "Every day",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
+      },
+      "ptz_patrol": {
+        "name": "Patrol",
+        "state": {
+          "stopped": "Stopped",
+          "scan_1": "Scan 1",
+          "scan_2": "Scan 2",
+          "scan_3": "Scan 3",
+          "scan_4": "Scan 4",
+          "scan_5": "Scan 5",
+          "pattern_1": "Pattern 1",
+          "pattern_2": "Pattern 2",
+          "pattern_3": "Pattern 3",
+          "pattern_4": "Pattern 4",
+          "pattern_5": "Pattern 5",
+          "tour_1": "Tour 1",
+          "tour_2": "Tour 2",
+          "tour_3": "Tour 3",
+          "tour_4": "Tour 4",
+          "tour_5": "Tour 5",
+          "tour_6": "Tour 6",
+          "tour_7": "Tour 7",
+          "tour_8": "Tour 8"
+        }
+      }
+    },
+    "number": {
+      "entry_delay": {
+        "name": "Entry delay"
+      },
+      "exit_delay": {
+        "name": "Exit delay"
+      },
+      "over_temperature_upper": {
+        "name": "Maximum temperature"
+      },
+      "over_temperature_lower": {
+        "name": "Minimum temperature"
+      },
+      "pulse_period": {
+        "name": "Pulse counting period"
+      },
+      "pulse_times": {
+        "name": "Pulse count"
+      },
+      "siren_alarm_duration": {
+        "name": "Alarm duration"
+      },
+      "pulse_sensitivity": {
+        "name": "Pulse sensitivity"
+      },
+      "heartbeat_interval": {
+        "name": "Heartbeat (interval)"
+      },
+      "heartbeat_offline_times": {
+        "name": "Heartbeat (missed beats before offline)"
+      },
+      "power_delay": {
+        "name": "Mains power failure delay"
+      },
+      "pircam_snapshot_number": {
+        "name": "Snapshots per alarm"
+      },
+      "pircam_snapshot_times": {
+        "name": "Snapshots per arming cycle"
+      },
+      "pircam_manual_snapshots": {
+        "name": "Snapshots on request"
+      },
+      "keypad_lock_times": {
+        "name": "Wrong codes before lock"
+      },
+      "watchdog_fail_times": {
+        "name": "Watchdog failures before restart"
+      },
+      "hub_sound_volume": {
+        "name": "Hub speaker volume"
+      },
+      "talkback_time_limit": {
+        "name": "Intercom time limit"
+      },
+      "cam_brightness": {
+        "name": "Image brightness"
+      },
+      "cam_contrast": {
+        "name": "Image contrast"
+      },
+      "cam_saturation": {
+        "name": "Image saturation"
+      },
+      "volume_speaker": {
+        "name": "Speaker volume"
+      },
+      "volume_microphone": {
+        "name": "Microphone volume"
+      },
+      "volume_ring": {
+        "name": "Ringtone volume"
+      },
+      "volume_talk": {
+        "name": "Call volume"
+      },
+      "volume_alarm": {
+        "name": "Alarm volume"
+      },
+      "screen_brightness": {
+        "name": "Screen brightness"
+      },
+      "screen_off_time": {
+        "name": "Screen timeout"
+      },
+      "cam_gamma": {
+        "name": "Image gamma"
+      },
+      "cam_hue": {
+        "name": "Image hue"
+      },
+      "cam_motion_threshold": {
+        "name": "Motion threshold"
+      },
+      "nvr_low_space": {
+        "name": "Low space limit"
+      },
+      "nvr_keep_days": {
+        "name": "Days to keep (0: no limit)"
+      },
+      "nvr_reboot_hour": {
+        "name": "Scheduled restart hour"
+      },
+      "door_open_time": {
+        "name": "Seconds open before the alarm"
+      },
+      "door_unlock_time": {
+        "name": "Seconds the door stays unlocked"
+      },
+      "ptz_zoom": {
+        "name": "Zoom"
+      },
+      "ptz_speed": {
+        "name": "Movement speed"
+      }
+    },
+    "event": {
+      "events": {
+        "name": "Events"
+      },
+      "doorbell": {
+        "name": "Doorbell"
+      },
+      "keyfob": {
+        "name": "Key pressed",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "arm_away": "Arm away",
+              "arm_home": "Arm home",
+              "disarm": "Disarm",
+              "sos": "SOS"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "last_snapshot": {
+        "name": "Last snapshot"
+      },
+      "cam_last_detection": {
+        "name": "Last detection"
+      }
+    },
+    "button": {
+      "take_snapshot": {
+        "name": "Take snapshot"
+      },
+      "pircam_capture_test": {
+        "name": "Capture test"
+      },
+      "pircam_wifi_test": {
+        "name": "RF-HD test"
+      },
+      "ptz_up": {
+        "name": "Move up"
+      },
+      "ptz_down": {
+        "name": "Move down"
+      },
+      "ptz_left": {
+        "name": "Move left"
+      },
+      "ptz_right": {
+        "name": "Move right"
+      },
+      "save_preset": {
+        "name": "Save current position"
+      },
+      "ptz_reset": {
+        "name": "Recalibrate movement"
+      },
+      "restart": {
+        "name": "Restart"
+      },
+      "siren_test": {
+        "name": "Siren test (5 s)"
+      },
+      "siren_rfhd_test": {
+        "name": "RF-HD test"
+      },
+      "sw_remove_mirror": {
+        "name": "Remove port mirroring"
+      },
+      "sw_restart_poe": {
+        "name": "Restart PoE"
+      },
+      "open_door": {
+        "name": "Open door"
+      },
+      "cancel_call": {
+        "name": "End call"
+      },
+      "ptz_zoom_in": {
+        "name": "Zoom in"
+      },
+      "ptz_zoom_out": {
+        "name": "Zoom out"
+      },
+      "ptz_focus_near": {
+        "name": "Focus near"
+      },
+      "ptz_focus_far": {
+        "name": "Focus far"
+      },
+      "ptz_left_up": {
+        "name": "Move up and left"
+      },
+      "ptz_right_up": {
+        "name": "Move up and right"
+      },
+      "ptz_left_down": {
+        "name": "Move down and left"
+      },
+      "ptz_right_down": {
+        "name": "Move down and right"
+      }
+    },
+    "camera": {
+      "camera_sub": {
+        "name": "Low resolution"
+      },
+      "camera_lens": {
+        "name": "Lens {name}"
+      },
+      "camera_lens_sub": {
+        "name": "Lens {name} low resolution"
+      }
+    },
+    "siren": {
+      "cam_siren": {
+        "name": "Siren"
+      }
+    },
+    "text": {
+      "sw_name": {
+        "name": "Connected device"
+      },
+      "nvr_name": {
+        "name": "Channel name"
+      }
+    },
+    "light": {
+      "cam_white_light": {
+        "name": "White light"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "Invalid code."
+    },
+    "no_hub_password": {
+      "message": "The alarm hub password or the code is missing in the integration options."
+    },
+    "arm_failed": {
+      "message": "Could not change the alarm mode: {error}"
+    },
+    "confirm_expired": {
+      "message": "There is no rejected arming to confirm, or more than 2 minutes have passed. Arm again with the code."
+    },
+    "config_failed": {
+      "message": "Could not change the setting: {error}"
+    }
+  },
+  "services": {
+    "arm_with_confirmation": {
+      "name": "Arm with confirmation",
+      "description": "Arms the area. If the alarm hub rejects it, the action does not fail: it returns whether it armed and the reasons, so you can ask \"Arm anyway?\".",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Away or home (partial)."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Home Assistant code set in the integration options."
+        },
+        "force": {
+          "name": "Arm anyway",
+          "description": "Arms even if the alarm hub warns (open zones, tamper, low battery)."
+        }
+      }
+    },
+    "confirm_arm": {
+      "name": "Arm anyway",
+      "description": "Arms the last arming the alarm hub rejected. Only works for 2 minutes after the rejection and does not ask for the code again."
+    },
+    "cancel_arm": {
+      "name": "Don't arm",
+      "description": "Discards the last rejected arming and its notification."
+    },
+    "local_query": {
+      "name": "Read from a local device (advanced)",
+      "description": "Calls a read function of a local device and returns the raw answer, with passwords and keys hidden. For administrators, to report how a new model answers.",
+      "fields": {
+        "entry_id": {
+          "name": "Entry",
+          "description": "Identifier of the integration entry. If empty, the first local alarm hub."
+        },
+        "method": {
+          "name": "Function",
+          "description": "For example magicBox.getDeviceType."
+        },
+        "params": {
+          "name": "Parameters",
+          "description": "Parameters of the function, if it needs them."
+        },
+        "object": {
+          "name": "Object",
+          "description": "Number of an object already created in the device."
+        },
+        "instance": {
+          "name": "Instance",
+          "description": "Function that creates the object, if the call needs one."
+        },
+        "instance_params": {
+          "name": "Instance parameters",
+          "description": "Parameters to create the object."
+        },
+        "allow_write": {
+          "name": "Allow changes",
+          "description": "Also accepts a short list of functions that change settings. Use it only if you know what the function does."
+        }
+      }
+    },
+    "check_firmware": {
+      "name": "Check for new firmware",
+      "description": "Checks the Dahua website now, without waiting for the chosen period. It does not install anything.",
+      "fields": {
+        "entry_id": {
+          "name": "Device",
+          "description": "Optional. Leave empty to check all."
+        }
+      }
+    },
+    "ptz_goto": {
+      "name": "Point camera",
+      "description": "Points a dome with optical zoom to an exact position. What you leave empty stays as it is.",
+      "fields": {
+        "pan": {
+          "name": "Pan",
+          "description": "Horizontal angle, 0 to 360°."
+        },
+        "tilt": {
+          "name": "Tilt",
+          "description": "Vertical angle. The camera limits it to its own range."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Magnification, 1 is no zoom."
+        }
+      }
+    }
+  },
+  "selector": {
+    "arm_mode": {
+      "options": {
+        "away": "Away",
+        "home": "Home"
+      }
+    },
+    "firmware_check": {
+      "options": {
+        "m3": "Every 3 months",
+        "m6": "Every 6 months",
+        "m12": "Once a year",
+        "never": "Never"
+      }
+    }
+  },
+  "device": {
+    "external_input": {
+      "name": "{name} auxiliary input"
+    },
+    "hub_local": {
+      "name": "Hub {model} (Local)"
+    },
+    "switch_port": {
+      "name": "Port {port}"
+    },
+    "recorder_channel": {
+      "name": "Channel {channel}"
+    },
+    "recorder_channel_named": {
+      "name": "Channel {channel} · {name}"
+    }
+  },
+  "issues": {
+    "hub_not_shared": {
+      "title": "Hub no longer shared",
+      "description": "The hub {name} is no longer shared in DoLynk, so Home Assistant cannot read it. To link it again, share it once more from DMSS: this notice clears on its own when it is shared again."
+    },
+    "firmware_update": {
+      "title": "New firmware available ({count})",
+      "fix_flow": {
+        "step": {
+          "choose": {
+            "title": "New firmware available ({count})",
+            "description": "Dahua has published new versions. They are updated from DMSS.\n\n{details}\n\nIf DMSS says a device is up to date, Dahua does not offer that version through the app yet: the official file is in the link. Before installing a file by hand, confirm that it matches your device.\n\nThe ones you ignore appear again after the chosen check period, if they are still not updated.\n\n**You update at your own risk.** A power cut, a failure or the wrong file can leave the device unusable. Neither this integration nor its author is responsible for any damage it may cause.",
+            "data": {
+              "devices": "Devices to ignore"
+            },
+            "submit": "Ignore selected"
+          }
+        },
+        "error": {
+          "choose_one": "Choose at least one device."
+        },
+        "abort": {
+          "some_left": "Done. {count} devices still have a notice."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+name: A device does not work as expected / Un equipo no funciona como debería
+description: It cannot be added, something is missing, or a setting does not respond. English or Spanish.
+title: "[Model / Modelo]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not post serial numbers, passwords, QR codes or public IP addresses. This report is public.**
+        **No publiques números de serie, claves, códigos QR ni IP públicas. Este reporte es público.**
+  - type: input
+    id: model
+    attributes:
+      label: Model / Modelo
+      description: As printed on the label / Como figura en la etiqueta
+      placeholder: DHI-ARC3800H-FW2
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Device firmware / Firmware del equipo
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection / Conexión
+      options:
+        - Local network / Red local
+        - DoLynk
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Integration and Home Assistant versions / Versiones de la integración y de Home Assistant
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens and what you expected / Qué pasa y qué esperabas
+      description: If it works, or also fails, in DMSS, say so. / Si en DMSS funciona o también falla, contalo.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics file or error message / Archivo de diagnóstico o mensaje de error
+      description: |
+        Device page, ⋮ menu → Download diagnostics, and drag the file here. Review it first: it may include the names you gave to your devices. If the device could not be added, paste the error message.
+        En la página del dispositivo, menú ⋮ → Descargar diagnóstico, y arrastrá el archivo acá. Revisalo antes: puede incluir los nombres que les pusiste a tus equipos. Si no se pudo agregar, pegá el mensaje de error.
