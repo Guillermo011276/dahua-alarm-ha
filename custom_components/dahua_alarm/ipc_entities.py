@@ -157,6 +157,23 @@ class DahuaCamera(CameraBase, Camera):
         return await self.coordinator.async_snapshot()
 
 
+class TalkCamera(DahuaCamera):
+    """Portero: la misma imagen, con el botón para hablar.
+
+    Va aparte porque pedirle el canal de voz lo pone "en llamada": así, mirar la cámara
+    común no lo ocupa, y la llamada dura solo mientras esta está abierta.
+    """
+
+    def __init__(self, coordinator: CameraBaseCoordinator) -> None:
+        super().__init__(coordinator, False)
+        self._attr_unique_id = f"{coordinator.uid}_camera_talk"
+        self._attr_translation_key = "camera_talk"
+        del self._attr_name
+
+    def _can_talk(self) -> bool:
+        return self.coordinator.can_talk_apart
+
+
 class LensCamera(DahuaCamera):
     """Otro lente de la misma cámara: video y foto."""
 
@@ -685,6 +702,8 @@ def camera_entities(coordinator: CameraBaseCoordinator, platform: str) -> list[E
         cameras: list[Entity] = [DahuaCamera(c, False)]
         if c.stream_url(True):
             cameras.append(DahuaCamera(c, True))
+        if CameraEntityCapabilities is not None and c.can_talk_apart:
+            cameras.append(TalkCamera(c))
         for lens in range(1, 1 + len(getattr(getattr(c, "control", None), "lenses", ()))):
             cameras += [LensCamera(c, lens, False), LensCamera(c, lens, True)]
         return cameras

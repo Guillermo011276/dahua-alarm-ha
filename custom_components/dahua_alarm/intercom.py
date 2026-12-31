@@ -135,6 +135,11 @@ class IntercomCoordinator(LanCameraCoordinator):
         self._rings: list[Callable[[], None]] = []
         self._call_end: Callable[[], None] | None = None
 
+    @property
+    def can_talk_apart(self) -> bool:
+        """En H.264, como en las cámaras (ver can_talk en ipc_lan.py)."""
+        return (self.codec() or "").startswith("H.264")
+
     @callback
     def async_listen_rings(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._rings.append(listener)

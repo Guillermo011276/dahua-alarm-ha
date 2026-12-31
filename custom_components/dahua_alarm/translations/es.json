@@ -1471,6 +1471,9 @@
       "camera_sub": {
         "name": "Baja resolución"
       },
+      "camera_talk": {
+        "name": "Hablar"
+      },
       "camera_lens": {
         "name": "Lente {name}"
       },

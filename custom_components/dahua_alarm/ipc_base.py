@@ -220,6 +220,11 @@ class CameraBaseCoordinator(DataUpdateCoordinator[CameraData]):
         """¿Se puede hablar por la cámara desde el video en vivo?"""
         return False
 
+    @property
+    def can_talk_apart(self) -> bool:
+        """¿Se le habla por una cámara aparte? (el portero, que queda "en llamada")"""
+        return False
+
     def codec(self, sub_stream: bool = False) -> str | None:
         """Formato del video (H.264, H.265...), si se conoce."""
         return None
