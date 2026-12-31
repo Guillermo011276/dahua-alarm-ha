@@ -2,7 +2,7 @@
 
 # Manual · Dahua All-in-One para Home Assistant
 
-Integración no oficial para equipos Dahua: centrales de alarma AirShield, cámaras, porteros, monitores, grabadores y switches administrables. Se conecta **directo por la red local** (recomendado) o a través de la nube de DoLynk. No es un producto de Dahua ni tiene su soporte. Versión 0.59.0b2 (beta pública): no dependas solo de ella para manejar tu alarma y, después de armar o desarmar, revisá que hayan cambiado todas las áreas.
+Integración no oficial para equipos Dahua: centrales de alarma AirShield, cámaras, porteros, monitores, grabadores y switches administrables. Se conecta **directo por la red local** (recomendado) o a través de la nube de DoLynk. No es un producto de Dahua ni tiene su soporte. Versión 0.59.0: no dependas solo de ella para manejar tu alarma y, después de armar o desarmar, revisá que hayan cambiado todas las áreas.
 
 ## 1. Qué conexión elegir
 
@@ -45,17 +45,17 @@ Cada conexión es una entrada separada y pueden convivir.
 ### 2.2 Cámaras
 También se puede agregar una cámara Dahua, como entrada separada (red local o DoLynk). Se probaron la **DH-H3A** (foto, movimiento, posiciones guardadas, detecciones y ajustes) y, por la red local, las cableadas **DH-IPC-HDW1439VP-A-IL**, **DH-IPC-HDW1239T1P-LED-S5** y **DH-IPC-HFW1239S1P-A-LED-S5** (detecciones, ajustes, imagen, día/noche e iluminación blanca, infrarroja o inteligente), además de la **DH-P3F-PV** por Wi-Fi y, solo lectura, la **DH-P3D-3F-PV** (dos lentes: cada uno con su video y su foto). Solo aparece lo que la propia cámara informa: si no tiene sirena o luces, no se muestran. El video en vivo necesita la conexión local.
 
-**Luz blanca:** al prenderla, la cámara pasa a iluminación blanca; al apagarla, vuelve a la iluminación que tenía antes.
+**Luz blanca:** al prenderla, la cámara pasa a iluminación blanca; al apagarla desde Home Assistant, vuelve a la iluminación que tenía antes. Si se prendió desde otro lado (por ejemplo, DMSS), Home Assistant solo la apaga y no toca lo demás.
 
 **Sonido (red local):** volumen del micrófono, filtro de ruido del micrófono y, si la cámara tiene parlante, su volumen. Las cámaras que declaran no tener micrófono no muestran estos controles.
 
 Usá un usuario que pueda cambiar la configuración (por ejemplo, el admin de la cámara): con uno de solo visualización se ven el video y las detecciones, pero rechaza los ajustes.
 
-**Portero** (probado con el **DHI-VTO2211G-WP**): video en vivo, timbre, estado de la llamada (sonando, atendida, perdida), **Abrir puerta**, **Cortar llamada**, volumen del parlante y del micrófono, sonido al llamar, imagen y día/noche. **Abrir puerta** acciona el relé del portero. También los ajustes de la puerta: sensor de puerta, alarma de puerta que quedó abierta (y a los cuántos segundos), puerta forzada, apertura bajo amenaza, y cuántos segundos abre.
+**Domos con zoom óptico** (probado con el **DH-SD49225DB-HNY**, 25x): zoom con un número y con botones, enfoque, movimiento en diagonal (deshabilitado de fábrica), velocidad, iniciar y parar barridos, patrones y recorridos, hacia dónde apunta, y si vuelve a su tarea en reposo. La acción `dahua_alarm.ptz_goto` la lleva a un ángulo y un zoom exactos, para automatizar. Moverla corta su recorrido: si **Volver a su tarea en reposo** está prendido, lo retoma sola después del tiempo configurado en la cámara. No está disponible a través de un grabador: hay que agregar la cámara directa.
+
+**Portero** (probado con el **DHI-VTO2211G-WP**): video en vivo, timbre, estado de la llamada (sonando, atendida, perdida), **Abrir puerta**, **Cortar llamada**, volumen del parlante y del micrófono, sonido al llamar, imagen y día/noche. **Abrir puerta** acciona el relé del portero. También los ajustes de la puerta: sensor de puerta, alarma de puerta que quedó abierta (y a los cuántos segundos), puerta forzada, apertura bajo amenaza, y cuántos segundos abre. Sus eventos no incluyen el código ni la tarjeta con que se abrió, y el archivo de diagnóstico los tapa.
 
 **Monitor interior** (probado con el **VTH5221D-S2**): no molestar, volumen del timbre, de la llamada y de la alarma, y brillo, apagado y encendido permanente de la pantalla.
-
-- **Domos con zoom óptico** (probado con el **DH-SD49225DB-HNY**, 25x): zoom con un número y con botones, enfoque, movimiento en diagonal (deshabilitado de fábrica), velocidad, iniciar y parar barridos, patrones y recorridos, hacia dónde apunta, y si vuelve a su tarea en reposo. La acción `dahua_alarm.ptz_goto` la lleva a un ángulo y un zoom exactos, para automatizar. Moverla corta su recorrido: si **Volver a su tarea en reposo** está prendido, lo retoma sola después del tiempo configurado en la cámara. No está disponible a través de un grabador: hay que agregar la cámara directa.
 
 **Grabador** (probado con el **DHI-NVR2108HS-I2** y, solo lectura, con el **DHI-NVR4232-4KS2/L** con 28 cámaras, el **DH-XVR5108HS-I3** con cámaras analógicas y de red, el **DH-XVR1B04H-I** sin cámaras y, entre los viejos, el **DVR5104HE**): estado, tamaño y ocupación del disco, procesador y memoria, cuántas cámaras están conectadas y grabando, y desde cuándo hay grabaciones. Se pueden prender y apagar sus avisos (sin disco, falla de disco, poco espacio, red desconectada, IP repetida, ingresos fallidos), cada uno con su zumbador, y cambiar los días que se guardan y si pisa lo viejo. También el **reinicio programado** (nunca, todos los días o un día de la semana, y a qué hora; mientras reinicia, no graba) y si pasa a H.265 las cámaras que se agregan (en H.265 ocupan menos disco, pero no todos los navegadores las reproducen). En un XVR, los botones para mover las cámaras analógicas vienen deshabilitados: el grabador los ofrece para todas, aunque no se muevan.
 - **Grabadores grandes:** los canales, el video y el estado aparecen en unos segundos. Los ajustes de cada cámara se leen después, de a poco, para no cargar al grabador: la primera vez, con 28 cámaras, tardó unos 5 minutos. Después quedan guardados. Un ajuste cambiado fuera de Home Assistant puede tardar en verse: cuanto más lento el grabador, más demora (más de 20 minutos con ese).
@@ -104,7 +104,7 @@ La entrada se llama "Dahua Alarm (Local) · <modelo> <número de serie>" y sus e
 | Problema | Qué revisar |
 |---|---|
 | El equipo rechazó el usuario o la clave | Que sean los de la central. Después de varios intentos fallidos la central bloquea el usuario unos minutos. |
-| No se pudo conectar | La IP, el puerto y que Home Assistant llegue a la red de la central (firewall, VLAN). |
+| No se pudo conectar | La IP, el puerto (5000; el 80 en centrales como la ARC3000H) y que Home Assistant llegue a la red de la central (firewall, VLAN). |
 
 ## 5. Conectar por DoLynk
 
