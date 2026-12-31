@@ -111,6 +111,7 @@ _DETAILS_EN = {
     "el switch no informó sus puertos": "the switch did not report its ports",
     "la vigilancia no se puede usar con el PoE forzado": "the watchdog cannot be used with forced PoE",
     "el switch no guardó el cambio": "the switch did not save the change",
+    "el switch no informó todos los ajustes PoE del puerto": "the switch did not report all the PoE settings of the port",
     "el puerto no tiene PoE": "the port has no PoE",
     "no hay un equipo cargado con ese entry_id": "no loaded device has that entry_id",
     "Se actualiza desde la página web del switch": "Updated from the switch web page",

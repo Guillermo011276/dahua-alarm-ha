@@ -2,7 +2,7 @@
 
 # Manual · Dahua All-in-One for Home Assistant
 
-Unofficial integration for Dahua equipment: AirShield alarm hubs, cameras, door phones, indoor monitors, recorders and managed switches. It connects **directly on the local network** (recommended) or through the DoLynk cloud. It is not a Dahua product and Dahua does not support it. Version 0.59.0b1 (public beta): do not rely on it as the only way to control your alarm and, after arming or disarming, check that every area changed.
+Unofficial integration for Dahua equipment: AirShield alarm hubs, cameras, door phones, indoor monitors, recorders and managed switches. It connects **directly on the local network** (recommended) or through the DoLynk cloud. It is not a Dahua product and Dahua does not support it. Version 0.59.0b2 (public beta): do not rely on it as the only way to control your alarm and, after arming or disarming, check that every area changed.
 
 ## 1. Which connection to choose
 
@@ -91,7 +91,7 @@ Two-way audio is not available from Home Assistant.
 ## 3. Install the integration
 You need Home Assistant 2026.8 or newer.
 
-- **Marketplace / HACS:** add `https://github.com/Guillermo011276/dahua-alarm-ha` as a custom repository, category **Integration**, install **Dahua All-in-One** and restart Home Assistant.
+- **Marketplace / HACS:** choose **Add from link** (in HACS, *Custom repositories*, category **Integration**), paste `https://github.com/Guillermo011276/dahua-alarm-ha`, install **Dahua All-in-One** and restart Home Assistant.
 - **Manual:** copy the whole `custom_components/dahua_alarm/` folder, including its subfolders, into `custom_components/` and restart. See `docs/INSTALLATION.md`.
 
 ## 4. Connect on the local network

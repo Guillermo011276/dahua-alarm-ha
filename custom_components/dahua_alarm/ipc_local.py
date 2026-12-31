@@ -28,6 +28,7 @@ from .const import (
     CONF_LOCAL_USER,
     INTERCOM_CONNECTIONS,
 )
+from .ipc_base import hide_event
 from .local.dhip import PORT as DHIP_PORT, LocalAuthError, LocalBusyError, LocalClient, LocalError
 from .local.dvrip import PORT, DvripClient, LocalTimeoutError
 from .local.legacy import LegacyClient
@@ -41,6 +42,18 @@ RETRY_BUSY = 300  # usuario bloqueado o sin lugar para otra conexión
 RETRY_NOW = 0.3  # primer reintento tras un corte
 STEADY = 30  # segundos conectada para tomarla como estable
 SESSION_EXPIRED = {287637504, 287637505}
+
+
+def _hidden(item: dict[str, Any]) -> dict[str, Any]:
+    """Un aviso guardado, sin sus datos privados (claves, tarjetas, nombres)."""
+    shown = {"Code", "Action", "Index", "method"}
+    return {
+        "time": item["time"],
+        **{
+            part: {k: v if k in shown else hide_event(v) for k, v in item[part].items()}
+            for part in ("event", "message") if part in item
+        },
+    }
 
 
 class CameraLocal:
@@ -198,6 +211,6 @@ class CameraLocal:
             "connections": self.connections,
             "error": self.error,
             "trace": list(self.trace),
-            "events": list(self.events),
-            "latest": self.latest,
+            "events": [_hidden(item) for item in self.events],
+            "latest": {code: _hidden(item) for code, item in self.latest.items()},
         }

@@ -260,9 +260,14 @@ def siren_panic(sub: str) -> dict[str, Any]:
             values = {name: read(item, name) for name in ("enable", "sirenLinkage", "recordEnable")}
             if item.get("type") == "Panic":
                 values[sub] = value
-            clean = {"type": item.get("type"), "enable": bool(values["enable"])}
-            clean["sirenLinkage"] = {"enable": bool(values["sirenLinkage"])}
-            clean["recordEnable"] = bool(values["recordEnable"])
+            # Lo que la central no informó no se manda: no se inventa un valor.
+            clean: dict[str, Any] = {"type": item.get("type")}
+            if values["enable"] is not None:
+                clean["enable"] = bool(values["enable"])
+            if values["sirenLinkage"] is not None:
+                clean["sirenLinkage"] = {"enable": bool(values["sirenLinkage"])}
+            if values["recordEnable"] is not None:
+                clean["recordEnable"] = bool(values["recordEnable"])
             if isinstance(item.get("recordChannels"), list):
                 clean["recordChannels"] = item["recordChannels"]
             items.append(clean)
@@ -317,11 +322,12 @@ def keypad_button(button_type: str, siren: bool = False) -> dict[str, Any]:
             if not isinstance(item, dict):
                 continue
             link = item.get("sirenLinkage") if isinstance(item.get("sirenLinkage"), dict) else {}
-            clean = {
-                "type": item.get("type"),
-                "enable": item.get("enable"),
-                "sirenLinkage": {"enable": link.get("enable")},
-            }
+            # Lo que la central no informó no se manda.
+            clean: dict[str, Any] = {"type": item.get("type")}
+            if item.get("enable") is not None:
+                clean["enable"] = item["enable"]
+            if link.get("enable") is not None:
+                clean["sirenLinkage"] = {"enable": link["enable"]}
             if item.get("type") == button_type:
                 if siren:
                     clean["sirenLinkage"] = {"enable": value}

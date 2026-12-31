@@ -32,6 +32,7 @@ from collections import deque
 from collections.abc import Awaitable, Callable
 import copy
 import logging
+from math import inf
 import time
 from typing import Any
 
@@ -190,14 +191,16 @@ class LocalCoordinator(DataUpdateCoordinator[LocalState]):
         self.client: BaseLocalClient | None = None
         self.hub: LocalHub | None = None
         self.main_device_id: str | None = None
-        self._static_at = 0.0
+        # -inf y no 0: time.monotonic() cuenta desde que arrancó la máquina, así que con 0 lo
+        # vencido no se notaba durante los primeros STATIC_INTERVAL segundos.
+        self._static_at = -inf
         self._connect_lock = asyncio.Lock()  # una sola conexión, aunque dos tareas la pidan juntas
         self._stopped = False
         self._busy = False
         self._write_lock = asyncio.Lock()
         self.arm_lock = asyncio.Lock()  # armar y desarmar: una orden por vez (ver panel.py)
         self.notifications: deque[dict[str, Any]] = deque(maxlen=30)
-        self._extra_at = 0.0
+        self._extra_at = -inf
         self._hub_version = 0
         self.triggered_areas: set[int] = set()  # áreas armadas con un disparo, hasta que se desarman
         self.triggers = TriggerMemory(hass, self, entry.entry_id)
@@ -396,7 +399,7 @@ class LocalCoordinator(DataUpdateCoordinator[LocalState]):
                 tries = self._new_tries.get(serial, 0)
                 if tries < NEW_DEVICE_TRIES and time.monotonic() - self._static_at > NEW_DEVICE_RETRY:
                     self._new_tries[serial] = tries + 1
-                    self._static_at = 0.0
+                    self._static_at = -inf
         return statuses
 
     def _registered_devices(self) -> dict[str, list[str]]:
@@ -452,7 +455,7 @@ class LocalCoordinator(DataUpdateCoordinator[LocalState]):
             for serial in pending:
                 self._missing_tries[serial] = self._missing_tries.get(serial, 0) + 1
             if pending:
-                self._static_at = 0.0
+                self._static_at = -inf
 
     @callback
     def _remove_accessory(self, serial: str) -> None:

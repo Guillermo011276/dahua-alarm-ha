@@ -2,7 +2,7 @@
 
 # Manual · Dahua All-in-One para Home Assistant
 
-Integración no oficial para equipos Dahua: centrales de alarma AirShield, cámaras, porteros, monitores, grabadores y switches administrables. Se conecta **directo por la red local** (recomendado) o a través de la nube de DoLynk. No es un producto de Dahua ni tiene su soporte. Versión 0.59.0b1 (beta pública): no dependas solo de ella para manejar tu alarma y, después de armar o desarmar, revisá que hayan cambiado todas las áreas.
+Integración no oficial para equipos Dahua: centrales de alarma AirShield, cámaras, porteros, monitores, grabadores y switches administrables. Se conecta **directo por la red local** (recomendado) o a través de la nube de DoLynk. No es un producto de Dahua ni tiene su soporte. Versión 0.59.0b2 (beta pública): no dependas solo de ella para manejar tu alarma y, después de armar o desarmar, revisá que hayan cambiado todas las áreas.
 
 ## 1. Qué conexión elegir
 
@@ -91,7 +91,7 @@ El audio en los dos sentidos no está disponible desde Home Assistant.
 ## 3. Instalar la integración
 Necesitás Home Assistant 2026.8 o más nuevo.
 
-- **Marketplace / HACS:** agregá `https://github.com/Guillermo011276/dahua-alarm-ha` como repositorio personalizado, categoría **Integración**, instalá **Dahua All-in-One** y reiniciá Home Assistant.
+- **Marketplace / HACS:** tocá **Añadir desde enlace** (en HACS, *Repositorios personalizados*, categoría **Integración**), pegá `https://github.com/Guillermo011276/dahua-alarm-ha`, instalá **Dahua All-in-One** y reiniciá Home Assistant.
 - **Manual:** copiá `custom_components/dahua_alarm/` completa dentro de `custom_components/` y reiniciá. Ver `docs/INSTALACION.md`.
 
 ## 4. Conectar por la red local

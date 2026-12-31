@@ -79,7 +79,7 @@ from .const import (
 STEP_USER_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_ACCESS_KEY): str,
-        vol.Required(CONF_SECRET_KEY): str,
+        vol.Required(CONF_SECRET_KEY): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
         vol.Required(CONF_PRODUCT_ID): str,
         vol.Required(CONF_REGION, default=DEFAULT_REGION): vol.In(list(REGIONS)),
     }
@@ -477,15 +477,11 @@ class DahuaAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         }, None
 
     async def async_step_import(self, import_data: dict[str, Any]) -> config_entries.ConfigFlowResult:
-        """Equipo ya comprobado en el alta de varios, o cámara que hasta 0.17 estaba en la entrada de DoLynk."""
-        if ready := import_data.get("ready"):
-            await self.async_set_unique_id(ready["unique_id"], raise_on_progress=False)
-            self._abort_if_unique_id_configured()
-            return self.async_create_entry(title=ready["title"], data=ready["data"])
-        result = await self.async_step_local(import_data)
-        if result["type"] == "form":
-            return self.async_abort(reason="cannot_connect")
-        return result
+        """Equipo ya comprobado en el alta de varios."""
+        ready = import_data["ready"]
+        await self.async_set_unique_id(ready["unique_id"], raise_on_progress=False)
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(title=ready["title"], data=ready["data"])
 
     async def async_step_local(
         self, user_input: dict[str, Any] | None = None
@@ -675,7 +671,10 @@ class DahuaAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         host, user, password = data[CONF_LOCAL_HOST], data[CONF_LOCAL_USER], data[CONF_LOCAL_PASSWORD]
         client = None
         try:
-            if data[CONF_CONNECTION] == CONNECTION_CAMERA_LOCAL:
+            # Igual que al cargar la entrada: los grabadores van por el 37777, salvo los viejos (HTTP).
+            if data[CONF_CONNECTION] == CONNECTION_CAMERA_LOCAL or (
+                data[CONF_CONNECTION] == CONNECTION_RECORDER and data.get(CONF_LOCAL_TRANSPORT) != "http"
+            ):
                 client = DvripClient(host, int(data.get(CONF_LOCAL_PORT) or DEFAULT_CAMERA_PORT))
                 await client.async_connect(user, password)
             else:
@@ -850,8 +849,8 @@ class DahuaAlarmOptionsFlow(config_entries.OptionsFlow):
             )
             if user_input.get(CONF_LOCAL_PASSWORD):
                 data[CONF_LOCAL_PASSWORD] = user_input[CONF_LOCAL_PASSWORD]
-            # Con otra IP o puerto se vuelve a detectar el transporte al cargar.
-            if (data[CONF_LOCAL_HOST], data[CONF_LOCAL_PORT]) != (
+            # Con otra IP o puerto se vuelve a detectar el transporte al cargar (solo la central).
+            if not camera and (data[CONF_LOCAL_HOST], data[CONF_LOCAL_PORT]) != (
                 self.config_entry.data.get(CONF_LOCAL_HOST),
                 self.config_entry.data.get(CONF_LOCAL_PORT),
             ):

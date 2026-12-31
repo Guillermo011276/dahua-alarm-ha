@@ -56,7 +56,7 @@
       },
       "scan": {
         "title": "Buscar en la red",
-        "description": "Dejalo vacío para buscar en la red donde está Home Assistant. Si los equipos están en otra red, escribí cualquier IP de esa red, por ejemplo 192.168.20.1. De a una red por vez.",
+        "description": "Dejalo vacío para buscar en la red donde está Home Assistant. Si los equipos están en otra red, escribí cualquier IP de esa red, por ejemplo 192.168.1.1. De a una red por vez.",
         "data": {
           "network": "Red donde buscar (opcional)"
         }
@@ -187,7 +187,7 @@
       "nothing_selected": "Elegí al menos un equipo.",
       "some_failed": "Algunos equipos no se pudieron agregar. El motivo de cada uno está en el registro de Home Assistant.",
       "not_supported": "Esta integración no puede manejar este equipo Dahua.",
-      "invalid_network": "Escribí una IP de tu propia red, por ejemplo 192.168.20.1.",
+      "invalid_network": "Escribí una IP de tu propia red, por ejemplo 192.168.1.1.",
       "no_devices_found": "No se encontraron equipos nuevos en esa red. Probá con la IP de otra red, o cerrá esta ventana y agregá el equipo con \"Por dirección IP\"."
     },
     "abort": {

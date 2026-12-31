@@ -6,7 +6,7 @@
 
 Home Assistant integration for Dahua equipment: AirShield alarm hubs (tested with the ARC3000H and ARC3800H), cameras, door phones, indoor monitors, recorders and managed switches (tested with the DH-CS4010-8ET-110). It connects **directly on the local network** (recommended, see [Local connection](#local-connection-recommended)) or through the DoLynk Open IoT cloud API. Neither mode needs Home Assistant to be exposed to the internet.
 
-> **Status:** public beta (0.59.0b1). Do not rely on it as the only way to control your alarm: keep DMSS, the keypad or the key fob at hand and, after arming or disarming, check that every area changed. **Tested only with the hubs listed in [Tested hardware](#tested-hardware).** Other Dahua hubs and accessories may work but are untested.
+> **Status:** public beta (0.59.0b2). Do not rely on it as the only way to control your alarm: keep DMSS, the keypad or the key fob at hand and, after arming or disarming, check that every area changed. **Tested only with the hubs listed in [Tested hardware](#tested-hardware).** Other Dahua hubs and accessories may work but are untested.
 >
 > This is an independent project. It is not affiliated with, endorsed by, or supported by Dahua Technology.
 >
@@ -31,7 +31,7 @@ Home Assistant integration for Dahua equipment: AirShield alarm hubs (tested wit
 | Managed switches with PoE | Rarely covered | ✅ Power, traffic and PoE restart per port |
 | Connection | Local only, or cloud only | ✅ Local, with the cloud as an option for hubs and cameras |
 | Alarm accessory settings | Usually changed in the manufacturer's app | ✅ From Home Assistant |
-| PIR camera photos | Usually seen in the manufacturer's app | ✅ On request, saved in Home Assistant |
+| PIR camera photos | In the manufacturer's app; sometimes also after an alarm | ✅ On request and after an alarm, saved in Home Assistant |
 | Home Wi-Fi cameras without a web page | Often not supported | ✅ Tested with the DH-H3A |
 | Recordings of the recorder | Sometimes | ✅ In *Media*, by camera and day |
 | Adding devices | Usually one at a time | ✅ Several at once |

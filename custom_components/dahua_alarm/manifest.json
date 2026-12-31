@@ -10,6 +10,11 @@
     "network",
     "stream"
   ],
+  "categories": [
+    "security_safety.alarm_systems",
+    "security_safety.cameras",
+    "security_safety.doorbells_intercoms"
+  ],
   "codeowners": [
     "@Guillermo011276"
   ],
@@ -114,5 +119,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Guillermo011276/dahua-alarm-ha/issues",
   "requirements": [],
-  "version": "0.59.0b1"
+  "version": "0.59.0b2"
 }

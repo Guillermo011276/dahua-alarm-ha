@@ -9,7 +9,6 @@ también una cámara: se aprovecha todo lo de ipc_lan.py y se suma timbre, puert
 from __future__ import annotations
 
 from collections.abc import Callable
-import re
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -19,8 +18,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 
-from .const import CONF_CONNECTION, CONNECTION_INTERCOM, CONNECTION_MONITOR
-from .ipc_base import ABILITIES, CameraData
+from .const import CONNECTION_INTERCOM, CONNECTION_MONITOR
+from .ipc_base import ABILITIES, CameraData, event_fields
 from .ipc_control import AUDIO_NUMBERS, IMAGE_NUMBERS, SETTINGS, CameraControl, Choice, Number, _field
 from .ipc_lan import DETECTIONS, NOTICES, LanCameraCoordinator
 from .local.dhip import LocalClosedError, LocalError
@@ -61,18 +60,6 @@ def connection_for(device_class: str, model: str) -> str | None:
         if text.startswith("VTH"):
             return CONNECTION_MONITOR
     return None
-
-
-def async_adopt(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Hasta 0.35 el alta por IP los tomaba como central: se corrige la entrada, sin pedir la clave."""
-    if (found := re.search(r"· ((?:DHI?-)?VT[OH]\S*) (\S+)$", entry.title)) is None:
-        return False
-    kind = connection_for("", found[1])
-    assert kind is not None
-    hass.config_entries.async_update_entry(
-        entry, title=f"{TITLES[kind]} · {found[1]} {found[2]}", data={**entry.data, CONF_CONNECTION: kind}
-    )
-    return True
 
 
 class NoCallError(LocalError):
@@ -181,7 +168,9 @@ class IntercomCoordinator(LanCameraCoordinator):
                 self._add(self.data, "DoorStatus")
         super()._handle_event(event)
         if kind not in NOISE and kind not in DETECTIONS and kind not in NOTICES:
-            self._emit_event({"type": code, "action": event.get("Action"), "time": int(time.time() * 1000), **details})
+            self._emit_event({
+                **event_fields(event), "type": code, "action": event.get("Action"), "time": int(time.time() * 1000),
+            })
         self.async_update_listeners()
 
     @callback
@@ -265,8 +254,9 @@ class MonitorCoordinator(LanCameraCoordinator):
         code = str(event.get("Code") or "")
         if code.lower() in NOISE:
             return
-        details = event.get("Data") if isinstance(event.get("Data"), dict) else {}
-        self._emit_event({"type": code, "action": event.get("Action"), "time": int(time.time() * 1000), **details})
+        self._emit_event({
+            **event_fields(event), "type": code, "action": event.get("Action"), "time": int(time.time() * 1000),
+        })
         self.async_update_listeners()
 
 

@@ -376,7 +376,8 @@ class CameraWhiteLight(CameraBase, LightEntity, RestoreEntity):
 
     def __init__(self, coordinator: CameraBaseCoordinator) -> None:
         super().__init__(coordinator, "white_light", "cam_white_light")
-        self._before: dict[str, Any] = {}
+        self._before: dict[str, Any] = {}  # lo leído al prender; vacío si no la prendió Home Assistant
+        self._turning_on = False
 
     @property
     def extra_restore_state_data(self) -> ExtraStoredData:
@@ -386,6 +387,16 @@ class CameraWhiteLight(CameraBase, LightEntity, RestoreEntity):
         await super().async_added_to_hass()
         if (stored := await self.async_get_last_extra_data()) is not None:
             self._before = stored.as_dict()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        # Apagada desde la cámara o la app: lo guardado ya no corresponde.
+        if (
+            self._before and not self._turning_on and not self.is_on
+            and self.coordinator.last_update_success and self.coordinator.data.choices.get("cam_white_mode")
+        ):
+            self._before = {}
+        super()._handle_coordinator_update()
 
     @property
     def is_on(self) -> bool:
@@ -409,20 +420,28 @@ class CameraWhiteLight(CameraBase, LightEntity, RestoreEntity):
         level = data.light or 100
         if ATTR_BRIGHTNESS in kwargs:
             level = max(1, round(kwargs[ATTR_BRIGHTNESS] * 100 / 255))
-        await self.coordinator.async_light("on", level)
-        if data.choices.get("cam_light_scheme", "white") != "white":
-            await self.coordinator.async_choose("cam_light_scheme", "white")
+        self._turning_on = True
+        try:
+            await self.coordinator.async_light("on", level)
+            if data.choices.get("cam_light_scheme", "white") != "white":
+                await self.coordinator.async_choose("cam_light_scheme", "white")
+        finally:
+            self._turning_on = False
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         if not self.is_on:
             return
         data, before = self.coordinator.data, self._before
-        options = data.options.get("cam_light_scheme", [])
-        scheme = before.get("scheme") or ("smart" if "smart" in options else None)
-        if scheme in options and scheme != data.choices.get("cam_light_scheme"):
+        # Solo se repone lo que se leyó al prenderla. Sin eso, se apaga y no se toca nada más.
+        scheme, mode = before.get("scheme"), before.get("mode")
+        restore = scheme in data.options.get("cam_light_scheme", []) and scheme != data.choices.get("cam_light_scheme")
+        if restore:
             await self.coordinator.async_choose("cam_light_scheme", scheme)
-        mode = before.get("mode")
-        await self.coordinator.async_light(mode if mode in ("auto", "off") else "auto", before.get("level"))
+        if mode not in ("auto", "off") and not (mode == "on" and restore):
+            mode = "off"
+        await self.coordinator.async_light(mode, before.get("level"))
+        self._before = {}
+        self.async_write_ha_state()
 
 
 class CameraPreset(CameraBase, SelectEntity):

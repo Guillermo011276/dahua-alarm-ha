@@ -234,7 +234,7 @@ def neighbors(hosts: Iterable[str]) -> set[str]:
 def parse_network(text: str) -> str | None:
     """La dirección escrita por el usuario, o None si no sirve.
 
-    Vale cualquiera de la red a revisar: 192.168.20.15, 192.168.20.0, 192.168.20.x o 192.168.20.
+    Vale cualquiera de la red a revisar: 192.168.1.15, 192.168.1.0, 192.168.1.x o 192.168.1.
     """
     parts = text.strip().partition("/")[0].rstrip(".").split(".")
     if len(parts) == 3:

@@ -21,12 +21,13 @@ import aiohttp
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import DolynkClient, DolynkError, gather_limited
+from .api import DolynkAuthError, DolynkClient, DolynkError, gather_limited
 from .const import (
     CONF_DEVICE_IDS,
     CONF_SCAN_INTERVAL,
@@ -117,6 +118,8 @@ class CameraCoordinator(CameraBaseCoordinator):
     async def _async_update_data(self) -> CameraData:
         try:
             details = (await async_camera_details(self.client, [self.device_id])).get(self.device_id)
+        except DolynkAuthError as err:
+            raise ConfigEntryAuthFailed(shown(self.hass, str(err))) from err
         except DolynkError as err:
             raise UpdateFailed(shown(self.hass, str(err))) from err
         if details is None:

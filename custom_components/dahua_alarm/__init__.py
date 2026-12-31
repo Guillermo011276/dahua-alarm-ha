@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import SOURCE_IMPORT, SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
+from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
@@ -23,24 +23,17 @@ from .const import (
     CONF_ACCESS_KEY,
     CONF_CONNECTION,
     CONF_LOCAL_HOST,
-    CONF_LOCAL_PASSWORD,
     CONF_LOCAL_PORT,
     CONF_LOCAL_TRANSPORT,
-    CONF_LOCAL_USER,
     CAMERA_CONNECTIONS,
     CAMERA_LAN_CONNECTIONS,
-    CONF_CAMERA_HOST,
-    CONF_CAMERA_PASSWORD,
-    CONF_CAMERA_USER,
     INTERCOM_CONNECTIONS,
     CONNECTION_RECORDER,
-    DEFAULT_CAMERA_PORT,
     CONNECTION_LOCAL,
     CONNECTION_SWITCH,
     CONF_DEVICE_IDS,
     CONF_PRODUCT_ID,
     CONF_REGION,
-    CONF_SCAN_INTERVAL,
     CONF_SECRET_KEY,
     DATA_AREAS,
     DEFAULT_REGION,
@@ -127,16 +120,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """0.30.0: el intervalo de DoLynk viejo de fábrica (30 s) pasa al nuevo (60 s)."""
-    if entry.version == 1 and entry.minor_version < 2:
-        options = dict(entry.options)
-        if options.get(CONF_SCAN_INTERVAL) == 30:
-            del options[CONF_SCAN_INTERVAL]
-        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
-    return True
-
-
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Carga la entrada y ubica el equipo en el área elegida al agregarlo."""
     loaded = await _async_setup(hass, entry)
@@ -151,9 +134,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def _async_setup(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Crea el cliente, hace la primera consulta y carga las plataformas."""
-    from .intercom import async_adopt
-
-    if _is_local(entry) and not async_adopt(hass, entry):
+    if _is_local(entry):
         return await _async_setup_local(hass, entry)
     if entry.data.get(CONF_CONNECTION) in CAMERA_LAN_CONNECTIONS:
         return await _async_setup_camera_local(hass, entry)
@@ -175,7 +156,6 @@ async def _async_setup(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _async_release_camera(hass, entry, camera.device_id)
         await hass.config_entries.async_forward_entry_setups(entry, CAMERA_PLATFORMS)
         entry.async_on_unload(camera.async_start_messages())
-        _async_split_camera(hass, entry)
         entry.async_on_unload(entry.add_update_listener(_async_options_updated))
         return True
     coordinator = DahuaAlarmCoordinator(hass, entry, client)
@@ -183,7 +163,6 @@ async def _async_setup(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = coordinator
     _async_adopt_hubs(hass, entry, coordinator)
     async_register_devices(hass, entry, coordinator)
-    _async_remove_old_entities(hass, entry)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Mensajes de la central casi en tiempo real (después de crear las entidades de evento).
@@ -244,17 +223,6 @@ async def _async_setup_switch(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-def _async_remove_microphone(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Antes de la 0.54.1 se ofrecía el micrófono también a las cámaras que no tienen."""
-    from .ipc_control import MICROPHONE_SETTINGS, MICROPHONE_VOLUME
-
-    ends = (*(f"_ability_{name}" for name in MICROPHONE_SETTINGS), f"_{MICROPHONE_VOLUME}", "_detect_sound")
-    registry = er.async_get(hass)
-    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if item.unique_id.endswith(ends):
-            registry.async_remove(item.entity_id)
-
-
 async def _async_setup_camera_local(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Cámara directa por la red local, sin DoLynk."""
     from .ipc_lan import LanCameraCoordinator
@@ -277,8 +245,6 @@ async def _async_setup_camera_local(hass: HomeAssistant, entry: ConfigEntry) -> 
         await camera.async_load_saved()
     await camera.async_config_entry_first_refresh()
     entry.runtime_data = camera
-    if getattr(getattr(camera, "control", None), "no_microphone", False):
-        _async_remove_microphone(hass, entry)
     if kind == CONNECTION_RECORDER:  # el grabador primero: los canales cuelgan de él
         from .ipc_entities import CameraOnline
 
@@ -288,37 +254,6 @@ async def _async_setup_camera_local(hass: HomeAssistant, entry: ConfigEntry) -> 
     async_register_query(hass)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
-
-
-def _async_split_camera(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Hasta 0.17 una entrada mezclaba DoLynk y local: la parte local pasa a su propia entrada."""
-    registry = er.async_get(hass)
-    old = f"{entry.runtime_data.uid}_camera_sub"
-    if entity_id := registry.async_get_entity_id(Platform.CAMERA, DOMAIN, old):
-        registry.async_remove(entity_id)
-    options = dict(entry.options)
-    host, password = options.pop(CONF_CAMERA_HOST, None), options.pop(CONF_CAMERA_PASSWORD, None)
-    user = options.pop(CONF_CAMERA_USER, None) or "admin"
-    if options == dict(entry.options):
-        return
-
-    async def split() -> None:
-        if host and password:
-            result = await hass.config_entries.flow.async_init(
-                DOMAIN,
-                context={"source": SOURCE_IMPORT},
-                data={
-                    CONF_LOCAL_HOST: host,
-                    CONF_LOCAL_PORT: DEFAULT_CAMERA_PORT,
-                    CONF_LOCAL_USER: user,
-                    CONF_LOCAL_PASSWORD: password,
-                },
-            )
-            if result.get("type") != "create_entry" and result.get("reason") != "already_configured":
-                return  # la cámara no contestó: se vuelve a intentar en el próximo arranque
-        hass.config_entries.async_update_entry(entry, options=options)
-
-    entry.async_create_background_task(hass, split(), "dahua_alarm separar cámara")
 
 
 async def _async_setup_local(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -342,10 +277,6 @@ async def _async_setup_local(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             data={**entry.data, CONF_LOCAL_TRANSPORT: client.transport, CONF_LOCAL_PORT: client.port},
         )
     entry.runtime_data = coordinator
-    from .local.migrate import async_migrate_zone_ids
-
-    async_migrate_zone_ids(hass, entry, hub)
-    _async_remove_repeated_signal(hass, entry)
     # La central primero: los equipos cuelgan de ella.
     from .local.entities import _hub_device, _zone_device
 
@@ -363,16 +294,6 @@ async def _async_setup_local(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async_register_query(hass)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
-
-
-def _async_remove_repeated_signal(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """0.49.0: "Señal" mostraba lo mismo que "Señal (barras)"; queda solo la de barras."""
-    registry = er.async_get(hass)
-    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.domain == Platform.SENSOR and entity.unique_id.endswith("_signal") and not (
-            entity.unique_id.endswith(("_hub_cellular_signal", "_hub_wifi_signal", "_hub_gsm_signal"))
-        ):
-            registry.async_remove(entity.entity_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -422,14 +343,6 @@ def _async_adopt_hubs(
                     add_config_entry_id=entry.entry_id,
                     remove_config_entry_id=other.entry_id,
                 )
-
-
-def _async_remove_old_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Borra entidades reemplazadas en 0.7.0 (la entrada cableada ahora es un dispositivo)."""
-    registry = er.async_get(hass)
-    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.unique_id.endswith("_external_alarm"):
-            registry.async_remove(entity.entity_id)
 
 
 async def async_remove_config_entry_device(

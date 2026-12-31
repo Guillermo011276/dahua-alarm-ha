@@ -57,20 +57,27 @@ class SwitchAuthError(SwitchError):
         self.remaining = remaining
 
 
+class SwitchUnreportedError(SwitchError):
+    """El switch no informó todos los ajustes PoE del puerto: no se escribe nada."""
+
+
 class SwitchBusyError(SwitchError):
     """No quedan sesiones libres en el switch."""
 
 
 @dataclass
 class PoePort:
-    """Ajustes PoE de un puerto. Se escriben todos juntos: hay que conservarlos."""
+    """Ajustes PoE de un puerto. Se escriben todos juntos: hay que conservarlos.
+
+    None = el switch no lo informó.
+    """
 
     watts: float
-    enabled: bool
-    long_distance: str = "0"
-    watchdog: bool = False
-    force: str = "0"
-    enhanced: str = "0"
+    enabled: bool | None
+    long_distance: str | None = None
+    watchdog: bool | None = None
+    force: str | None = None
+    enhanced: str | None = None
 
 
 @dataclass
@@ -145,16 +152,19 @@ def login_hash(password: str, realm: str, nonce: str, extended: str, algorithm: 
     return f"{answer}/{digest(f'{nonce}:' + digest(f'{USER}:{realm}:{password}'))}"
 
 
+_ON_OFF = {"1": True, "0": False}
+
+
 def parse_poe(text: str) -> dict[int, PoePort]:
     """Consumo (viene en décimas de W) y ajustes de cada puerto con PoE."""
     return {
         _int(row[0]): PoePort(
             watts=_int(row[2]) / 10,
-            enabled=row[3] == "1",
-            long_distance=_at(row, 4) or "0",
-            watchdog=_at(row, 5) == "1",
-            force=_at(row, 6) or "0",
-            enhanced=_at(row, 7) or "0",
+            enabled=_ON_OFF.get(row[3]),
+            long_distance=_at(row, 4) or None,
+            watchdog=_ON_OFF.get(_at(row, 5)),
+            force=_at(row, 6) or None,
+            enhanced=_at(row, 7) or None,
         )
         for row in rows(text)
         if len(row) >= 4
@@ -353,6 +363,8 @@ class SwitchClient:
             current = await self._async_poe(number)
             enabled = current.enabled if enabled is None else enabled
             watchdog = current.watchdog if watchdog is None else watchdog
+            if None in (enabled, current.long_distance, watchdog, current.force, current.enhanced):
+                raise SwitchUnreportedError("el switch no informó todos los ajustes PoE del puerto")
             if watchdog and current.force == "1":
                 raise SwitchError("la vigilancia no se puede usar con el PoE forzado")
             await self._async_request(
@@ -478,12 +490,16 @@ class SwitchCoordinator(DataUpdateCoordinator[SwitchData]):
         await self._async_order(lambda: asyncio.shield(task))
 
     async def _async_restart_poe(self, number: int) -> None:
+        refused = False
         try:
             await self.client.async_set_poe(number, enabled=False)
             await asyncio.sleep(POE_OFF_SECONDS)
+        except SwitchUnreportedError:
+            refused = True  # no se llegó a cortar
+            raise
         finally:
             # También si el corte dio error: pudo haberse aplicado igual.
-            for attempt in range(1, POE_ON_ATTEMPTS + 1):
+            for attempt in range(1, 0 if refused else POE_ON_ATTEMPTS + 1):
                 try:
                     await self.client.async_set_poe(number, enabled=True)
                     break
