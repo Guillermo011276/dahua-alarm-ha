@@ -177,6 +177,12 @@ def _light_rows(kind: str) -> Callable[[Table], list[dict[str, Any]]]:
     return lambda table: [row for profile in table[0] for row in profile if row.get("LightType") == kind]
 
 
+def _main_video(table: Table) -> list[dict[str, Any]]:
+    """Video principal: una fila por tipo de grabación (normal, movimiento, alarma)."""
+    return [row["Video"] for row in table[0]["MainFormat"] if isinstance(row.get("Video"), dict)]
+
+
+VIDEO_FORMAT = "cam_video_format"
 _LIGHT_MODES = {"Auto": "auto", "Manual": "on", "Off": "off"}
 WHITE, INFRARED = "WhiteLight", "InfraredLight"
 SCHEME_WHITE = "white"
@@ -195,6 +201,7 @@ CHOICES: dict[str, Choice] = {
     "cam_smart_sensitivity": Choice(
         "SmartMotionDetect", {"Low": "low", "Middle": "medium", "High": "high"}, lambda table: [table[0]], "Sensitivity"
     ),
+    VIDEO_FORMAT: Choice("Encode", {"H.264": "h264", "H.265": "h265"}, _main_video, "Compression"),
 }
 
 
@@ -407,6 +414,8 @@ class CameraControl:
             # En un grabador ese dato es del grabador, no de sus cámaras: ahí no se mira.
             self.no_microphone = MICROPHONE_VOLUME in self.number_fields and definition.get("AudioInputChannels") == 0
             self.has_talk = self.has_lenses and str(definition.get("AudioOutputChannels") or 0) != "0"
+            if self.has_lenses:  # cámara directa: en un grabador, el formato se cambia en la cámara
+                options[VIDEO_FORMAT] = list(CHOICES[VIDEO_FORMAT].options.values())
             if self.has_lenses and str(definition.get("VideoInputChannels")) not in ("None", "0", "1"):
                 self.lenses = await self._async_lenses()
             if not self.no_microphone:
@@ -501,6 +510,8 @@ class CameraControl:
         await self._async_change(
             choice.table, lambda table: choice.write(table, option), lambda table: choice.read(table) == option
         )
+        if key == VIDEO_FORMAT:  # el video en vivo y el botón para hablar dependen de esto: sin esperar la relectura
+            self.codecs["main"] = next(raw for raw, name in choice.options.items() if name == option)
 
     async def async_set_number(self, key: str, value: int) -> None:
         field = self.number_fields[key]

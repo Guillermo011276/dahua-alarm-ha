@@ -1186,6 +1186,13 @@
           "black_white": "Black and white"
         }
       },
+      "cam_video_format": {
+        "name": "Main video format",
+        "state": {
+          "h264": "H.264",
+          "h265": "H.265"
+        }
+      },
       "cam_smart_sensitivity": {
         "name": "Person and vehicle sensitivity",
         "state": {
