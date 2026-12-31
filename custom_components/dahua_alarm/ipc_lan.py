@@ -419,6 +419,16 @@ class LanCameraCoordinator(CameraBaseCoordinator):
             f"/cam/realmonitor?channel=1&subtype={1 if sub_stream else 0}"
         )
 
+    @property
+    def can_talk(self) -> bool:
+        """La voz viaja de vuelta por el mismo video principal (G.711A a 8 kHz).
+
+        Solo en H.264: el de H.265 se convierte para verlo, y al convertirlo se pierde el
+        canal de vuelta. Medido en la DH-P3F-PV: con "proto=Onvif" en la dirección rechaza
+        el usuario; con la común, ofrece el canal.
+        """
+        return self.control.has_talk and not self.view_options and (self.codec() or "").startswith("H.264")
+
     def codec(self, sub_stream: bool = False) -> str | None:
         return self.control.codecs.get("sub" if sub_stream else "main")
 

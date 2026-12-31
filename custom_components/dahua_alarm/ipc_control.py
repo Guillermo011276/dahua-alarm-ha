@@ -371,6 +371,7 @@ class CameraControl:
         self.light: int | None = None  # brillo cargado de la luz blanca, si tiene
         self._offered: tuple[dict[str, list[str]], set[str]] | None = None
         self._mirrors = False
+        self.has_talk = False  # declara salida de audio: se le puede hablar
         self.lenses: list[str] = []  # nombre de los otros lentes, si tiene más de uno
         self.lens_codecs: list[dict[str, str]] = []
 
@@ -405,6 +406,7 @@ class CameraControl:
             # Hay cámaras sin micrófono que igual traen las tablas: no se ofrece si declaran cero.
             # En un grabador ese dato es del grabador, no de sus cámaras: ahí no se mira.
             self.no_microphone = MICROPHONE_VOLUME in self.number_fields and definition.get("AudioInputChannels") == 0
+            self.has_talk = self.has_lenses and str(definition.get("AudioOutputChannels") or 0) != "0"
             if self.has_lenses and str(definition.get("VideoInputChannels")) not in ("None", "0", "1"):
                 self.lenses = await self._async_lenses()
             if not self.no_microphone:

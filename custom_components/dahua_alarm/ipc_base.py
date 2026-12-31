@@ -215,6 +215,11 @@ class CameraBaseCoordinator(DataUpdateCoordinator[CameraData]):
         """Video en vivo. Por DoLynk no hay una dirección que HA pueda abrir."""
         return None
 
+    @property
+    def can_talk(self) -> bool:
+        """¿Se puede hablar por la cámara desde el video en vivo?"""
+        return False
+
     def codec(self, sub_stream: bool = False) -> str | None:
         """Formato del video (H.264, H.265...), si se conoce."""
         return None

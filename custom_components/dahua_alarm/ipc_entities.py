@@ -28,6 +28,11 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoredExtraData, RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+try:
+    from homeassistant.components.camera import CameraEntityCapabilities
+except ImportError:  # antes de la 2026.11 Home Assistant no tenía audio en los dos sentidos
+    CameraEntityCapabilities = None
+
 from .const import DOMAIN, MANUFACTURER
 from .dynamic import Candidate, async_add_dynamic
 from .event import FreshEventEntity
@@ -102,6 +107,16 @@ class DahuaCamera(CameraBase, Camera):
     def _codec(self) -> str | None:
         return self.coordinator.codec(self._sub_stream)
 
+    def _can_talk(self) -> bool:
+        return not self._sub_stream and self.coordinator.can_talk
+
+    @property
+    def camera_entity_capabilities(self) -> Any:
+        """Botón para hablar por la cámara (hay que prenderlo en Ajustes, Sistema, Laboratorio)."""
+        if CameraEntityCapabilities is None:
+            return None
+        return CameraEntityCapabilities(two_way_audio=self._can_talk())
+
     async def stream_source(self) -> str | None:
         """Dirección del video. En pantalla (WebRTC) se convierte a H.264 mientras se mira,
         solo si la cámara manda H.265: muchos navegadores no lo reproducen."""
@@ -147,6 +162,9 @@ class LensCamera(DahuaCamera):
 
     def _url(self) -> str | None:
         return self.coordinator.lens_url(self._lens, self._sub_stream)
+
+    def _can_talk(self) -> bool:
+        return False  # el parlante es uno solo: se habla por el primer lente
 
     def _codec(self) -> str | None:
         return self.coordinator.lens_codec(self._lens, self._sub_stream)
