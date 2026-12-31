@@ -17,7 +17,9 @@ import logging
 import re
 import secrets
 import struct
+import sys
 import time
+from array import array
 from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlsplit
@@ -32,7 +34,20 @@ KEEPALIVE = 25
 RETRIES = (0.0, 0.4, 0.8, 1.2)  # recién cerrada otra conexión, tarda un poco en liberar la voz
 MAX_PENDING = 4_000_000  # bytes sin leer de un cliente trabado: se lo desconecta
 VOICE_RATE = 8000
+_PCM = re.compile(r"^a=rtpmap:(\d+) L16/(8000|16000)\b(?:/1\b)?", re.M)
 _HEADER = re.compile(r"^([\w-]+) *: *(.*?)\r?$", re.M)
+
+
+def _from_g711a(byte: int) -> int:
+    """Una muestra de G.711A a 16 bits."""
+    byte ^= 0x55
+    value, step = (byte & 0x0F) << 4 | 8, byte >> 4 & 7
+    if step:
+        value = (value | 0x100) << (step - 1)
+    return value if byte & 0x80 else -value
+
+
+_G711A = [_from_g711a(byte) for byte in range(256)]
 
 
 class TalkError(Exception):
@@ -53,9 +68,10 @@ async def _read_message(reader: asyncio.StreamReader, first: bytes) -> tuple[str
 
 
 class _Track:
-    def __init__(self, control: str, voice: bool) -> None:
+    def __init__(self, control: str, voice: bool, pcm: tuple[int, int] | None = None) -> None:
         self.control = control
         self.voice = voice
+        self.pcm = pcm  # pide la voz sin comprimir: tipo de paquete y muestras por segundo
         self.ready = False
         self.channel = 0  # canal en la conexión con la cámara
 
@@ -65,8 +81,24 @@ def _tracks(sdp: str) -> list[_Track]:
     for block in re.split(r"(?=^m=)", sdp, flags=re.M)[1:]:
         control = re.search(r"^a=control:(\S+)", block, re.M)
         if control:
-            found.append(_Track(control[1], bool(re.search(r"^a=sendonly\b", block, re.M))))
+            voice = bool(re.search(r"^a=sendonly\b", block, re.M))
+            pcm = _PCM.search(block) if voice else None
+            found.append(_Track(control[1], voice, (int(pcm[1]), int(pcm[2])) if pcm else None))
     return found
+
+
+def _offer(sdp: bytes) -> bytes:
+    """Lo que se le ofrece al servidor de video.
+
+    El portero pide la voz sin comprimir a 16 kHz y el servidor de video no la manda así:
+    se le ofrece G.711A, que sí manda, y el puente la convierte (ver talk).
+    """
+    blocks = re.split(r"(?=^m=)", sdp.decode(errors="replace"), flags=re.M)
+    for index, block in enumerate(blocks):
+        if re.search(r"^a=sendonly\b", block, re.M) and (pcm := _PCM.search(block)):
+            block = re.sub(r"^a=fmtp:.*\n", "", block, flags=re.M).replace(pcm[0], f"a=rtpmap:8 PCMA/{VOICE_RATE}")
+            blocks[index] = re.sub(r"^(m=audio \S+ \S+) \d+", r"\1 8", block, flags=re.M)
+    return "".join(blocks).encode()
 
 
 class _Camera:
@@ -88,6 +120,7 @@ class _Camera:
         self._pending = False  # hay un canal nuevo que espera el PLAY
         self._rtp = [secrets.randbelow(1 << 15), secrets.randbelow(1 << 31), secrets.randbits(32)]
         self._source: tuple[Any, int, float] | None = None
+        self._last = 0  # última muestra, para unir un paquete con el siguiente
         self._loud = self._count = 0  # solo para el registro de depuración
         self.sdp = b""
         self.tracks: list[_Track] = []
@@ -243,11 +276,13 @@ class _Camera:
             return
         stamp = struct.unpack(">I", packet[4:8])[0]
         now = time.monotonic()
+        times = track.pcm[1] // VOICE_RATE if track.pcm else 1
         if self._source is not None and self._source[0] is source:
-            self._rtp[1] += (stamp - self._source[1]) & 0xFFFFFFFF
+            self._rtp[1] += ((stamp - self._source[1]) & 0xFFFFFFFF) * times
         else:
+            self._last = 0
             if self._source is not None:
-                self._rtp[1] += int((now - self._source[2]) * VOICE_RATE)
+                self._rtp[1] += int((now - self._source[2]) * VOICE_RATE) * times
             _LOGGER.debug("Empieza la voz: canal %s, %s bytes, encabezado %s", track.channel, len(packet), packet[:2].hex())
         self._source = source, stamp, now
         self._rtp[0] = (self._rtp[0] + 1) & 0xFFFF
@@ -258,8 +293,24 @@ class _Camera:
             if self._count % 25 == 0:
                 _LOGGER.debug("Voz: %s paquetes, volumen %s de 127", self._count, self._loud)
                 self._loud = 0
-        data = packet[:2] + struct.pack(">HII", *self._rtp) + packet[12:]
+        head, voice = packet[:2], packet[12:]
+        if track.pcm:
+            head, voice = bytes((packet[0], packet[1] & 0x80 | track.pcm[0])), self._plain(voice, times)
+        data = head + struct.pack(">HII", *self._rtp) + voice
         self._writer.write(struct.pack(">cBH", b"$", track.channel, len(data)) + data)
+
+    def _plain(self, voice: bytes, times: int) -> bytes:
+        """G.711A a 16 bits; al doble de muestras, la del medio es el promedio."""
+        samples = array("h")
+        for byte in voice:
+            value = _G711A[byte]
+            if times == 2:
+                samples.append((self._last + value) >> 1)
+            samples.append(value)
+            self._last = value
+        if sys.byteorder == "little":
+            samples.byteswap()
+        return samples.tobytes()
 
     async def async_close(self) -> None:
         if self._session and not self.closed.is_set():
@@ -425,7 +476,7 @@ class TalkBridge:
         if method == "DESCRIBE":
             camera = await self._async_camera()
             client.answer(
-                sequence, extra=f"Content-Base: {url}/\r\nContent-Type: application/sdp\r\n", body=camera.sdp
+                sequence, extra=f"Content-Base: {url}/\r\nContent-Type: application/sdp\r\n", body=_offer(camera.sdp)
             )
         elif method == "SETUP":
             camera = await self._async_camera()
