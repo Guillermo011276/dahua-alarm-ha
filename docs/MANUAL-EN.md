@@ -77,7 +77,9 @@ They do not report the disk, the processor or which channels have a camera. Moti
 - The page open over HTTPS (or on the same computer, as `localhost`): browsers do not give access to the microphone otherwise.
 - The camera's **Main video format** set to **H.264**. It can be changed from Home Assistant. In H.265 the button does not appear.
 
-Only one app at a time can talk through the camera. It is not available on door phones, recorder channels or the hub's intercom siren.
+Only one app at a time can talk through the camera. It is not available on recorder channels or the hub's intercom siren.
+
+**Talking through the door phone:** it has its own camera, called **Talk**, with the same requirements. It is separate so that watching the normal camera does not keep the door phone busy: the voice channel is open only while the *Talk* camera is open. It does not open the door or answer a call. If you change the video format of the door phone, reload the integration.
 
 ### 2.3 Managed switches
 **Add integration → Dahua All-in-One → By IP address** (or **Search the network**), with the password of its web page (user `admin`). Tested with the **DH-CS4010-8ET-110**; other models may work but are untested.

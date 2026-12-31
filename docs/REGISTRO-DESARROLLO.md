@@ -10,7 +10,9 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 - **`ipc_talk.py` (nuevo):** puente RTSP en `127.0.0.1`, con dirección al azar, que mantiene una sola conexión con la cámara y reparte video, audio y voz. Se abre con el primero que mira y libera la cámara con el último. La voz sale con numeración propia, para que puedan hablar uno y después otro.
 - **El canal de voz se pide antes del primer PLAY.** Sumado con el video andando, la cámara contesta 200 y no reproduce nada.
 - Si otro equipo tiene tomada la voz, el video se ve igual, sin poder hablar. HLS, grabaciones y un go2rtc en otro equipo siguen con la dirección directa.
-- 337 pruebas: 11 nuevas.
+- **Portero, cámara aparte `camera_talk` ("Hablar"):** la común sigue con `#backchannel=0`; el canal de voz se pide solo mientras la otra está abierta. Medido en un VTO2211G-WP: con el canal abierto no manda `BackKeyLight` de llamada.
+- **El VTO2211G-WP pide la voz en L16 a 16 kHz** y go2rtc no la manda: contesta que sí y no envía nada. El puente le ofrece G.711A a 8 kHz y la convierte (`_offer`, `_plain`), sin tocar el formato de audio del portero.
+- 340 pruebas: 14 nuevas.
 
 ## 30/12/2026 · Versión 0.59.0b2: sin código de versiones viejas
 

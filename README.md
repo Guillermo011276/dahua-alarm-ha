@@ -142,7 +142,9 @@ Use a user that can change the configuration (for example, the camera admin): wi
 - The page open over HTTPS (or on the same computer, as `localhost`): browsers do not give access to the microphone otherwise.
 - The camera's **Main video format** set to **H.264**. It can be changed from Home Assistant. In H.265 the button does not appear.
 
-Only one app at a time can talk through the camera. It is not available on door phones, recorder channels or the hub's intercom siren.
+Only one app at a time can talk through the camera. It is not available on recorder channels or the hub's intercom siren.
+
+**Talking through the door phone:** it has its own camera, called **Talk**, with the same requirements. It is separate so that watching the normal camera does not keep the door phone busy: the voice channel is open only while the *Talk* camera is open. It does not open the door or answer a call. If you change the video format of the door phone, reload the integration.
 
 ### Finding devices
 - **Automatic:** when Home Assistant starts, the integration searches the network for new Dahua devices and offers them under *Discovered*. A device that connects later is offered when Home Assistant sees it (by its MAC address, or through a router integration such as UniFi). Only devices this integration can handle are offered: alarm hubs, cameras, door phones, indoor monitors, recorders and managed switches, but not devices already added to another integration.

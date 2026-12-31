@@ -77,7 +77,9 @@ No informan el disco, el procesador ni qué canales tienen cámara. El movimient
 - La página abierta por HTTPS (o en el mismo equipo, como `localhost`): si no, el navegador no da acceso al micrófono.
 - El **Formato del video principal** de la cámara en **H.264**. Se cambia desde Home Assistant. En H.265 el botón no aparece.
 
-Solo una aplicación por vez puede hablar por la cámara. No está disponible en porteros, canales de un grabador ni en la sirena con intercomunicador de la central.
+Solo una aplicación por vez puede hablar por la cámara. No está disponible en canales de un grabador ni en la sirena con intercomunicador de la central.
+
+**Hablar por el portero:** usa su propia cámara, llamada **Hablar**, con los mismos requisitos. Está aparte para que mirar la cámara común no lo ocupe: el canal de voz se abre solo mientras la cámara *Hablar* está abierta. No abre la puerta ni atiende una llamada. Si se cambia el formato del video del portero, recargá la integración.
 
 ### 2.3 Switches administrables
 **Añadir integración → Dahua All-in-One → Por dirección IP** (o **Buscar en la red**), con la clave de su página web (usuario `admin`). Probado con el **DH-CS4010-8ET-110**; otros modelos pueden andar, pero no se probaron.
