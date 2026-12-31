@@ -68,6 +68,7 @@ def _hub_dump(coordinator: Any, device_id: str) -> dict[str, Any]:
 _SERIAL = re.compile(r"(?<![A-Za-z0-9])(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*[0-9])[A-Z0-9]{12,}(?![A-Za-z0-9])")
 _IP = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
 _PERSONAL = {"iccid", "imsi", "imei", "phonenumber", "phone", "email", "mac", "ssid", "username", "sip"}
+_SECRET = ("password", "passwd", "pwd", "secret", "token", "cardno", "cardname", "usercode")
 
 
 def _mask(data: Any) -> Any:
@@ -85,7 +86,8 @@ def _mask(data: Any) -> Any:
             return {walk(k) if isinstance(k, str) else k: walk(v, str(k)) for k, v in value.items()}
         if isinstance(value, (list, tuple, set)):
             return [walk(item, key) for item in value]
-        if key.lower() in _PERSONAL and value not in (None, ""):
+        private = key.lower() in _PERSONAL or any(word in key.lower() for word in _SECRET)
+        if private and not isinstance(value, bool) and value not in (None, ""):
             return "**oculto**"
         return _IP.sub("x.x.x.x", _SERIAL.sub(serial, value)) if isinstance(value, str) else value
 

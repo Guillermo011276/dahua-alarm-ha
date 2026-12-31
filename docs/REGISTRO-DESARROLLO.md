@@ -9,7 +9,13 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 - **Falla corregida, `local/coordinator.py`:** al emparejar o dar de baja un accesorio en los primeros 5 minutos después de prender la máquina, no se adelantaba la relectura de las tablas y el cambio podía demorar hasta 5 minutos. `time.monotonic()` cuenta desde el arranque de la máquina y se comparaba contra 0; ahora se parte de `-inf`.
 - `manifest.json` suma las categorías (alarmas, cámaras y porteros) que pide el Marketplace.
 - Comparativa del README revisada. Los ejemplos de IP usan `192.168.1.x`.
-- 311 pruebas: se sacan las de migración y se suma la de la máquina recién prendida.
+- **Correcciones pedidas por la revisión de HACS (31/12):**
+  - La clave de DoLynk no se ve al escribirla.
+  - Los avisos de cámaras, porteros y grabadores pasan solo los campos de una lista fija (`EVENT_FIELDS`): el `AccessControl` de un portero traía la clave y la tarjeta. Si hace falta un campo nuevo, se suma a esa lista. En el diagnóstico quedan los nombres de los demás campos, con el valor tapado. La central tampoco pasa claves ni tarjetas.
+  - Al cambiar la clave de un grabador se prueba por el 37777, como al cargarlo; los viejos siguen por HTTP. Cambiar su IP en las opciones ya no borra que es de los viejos.
+  - Una cámara por DoLynk con las claves rechazadas pide las nuevas.
+  - No se escriben valores que el equipo no informó: la luz blanca repone solo lo leído al prenderla (si no, se apaga y nada más), el PoE del switch no se cambia si falta un ajuste, y los botones de la sirena y del teclado van sin los campos que faltan.
+- 326 pruebas: se sacan las de migración y se suman la de la máquina recién prendida y las de la revisión.
 
 ## 30/12/2026 · Versión 0.59.0b1: primera beta pública
 - Mismo código que la 0.59.0; solo cambia el número de versión.

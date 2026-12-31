@@ -68,12 +68,43 @@ ABILITIES: dict[str, tuple[str, str]] = {
     "screenAlwaysOn": ("ScreenAlwaysOn", "screen_always_on"),
     "regularCruise": ("RegularCruise", "cam_cruise"),
 }
+# Campos de un aviso que pasan a Home Assistant. El resto queda afuera: el aviso de acceso
+# de un portero, por ejemplo, trae la clave y la tarjeta con que se abrió.
+EVENT_FIELDS = {
+    "Address", "CallID", "Channel", "Count", "Device", "Direction", "Door", "DoorIndex", "Duration",
+    "Error", "ErrorCode", "EventType", "Floor", "Index", "Interface", "Level", "LocaleTime", "Lock",
+    "LockNum", "Method", "ObjectType", "Partition", "Port", "ReaderID", "Reason", "Relay", "Result",
+    "State", "Status", "Type", "UTC",
+}
 MOTION_KINDS = {"motion", "person", "pet", "vehicle"}
 DETECTION_HOLD = 15  # segundos que queda prendida una detección
 SNAPSHOT_MIN_INTERVAL = 30  # segundos entre fotos
 
 PTZ_UP, PTZ_DOWN, PTZ_LEFT, PTZ_RIGHT = "0", "1", "2", "3"
 PTZ_DURATION = 500  # ms por pulsación
+
+
+def event_fields(event: dict[str, Any]) -> dict[str, Any]:
+    """Los datos de un aviso que se pueden mostrar: solo valores sueltos de EVENT_FIELDS."""
+    data = event.get("Data")
+    if not isinstance(data, dict):
+        return {}
+    return {
+        key: value for key, value in data.items()
+        if key in EVENT_FIELDS and isinstance(value, (str, int, float, bool))
+    }
+
+
+def hide_event(value: Any) -> Any:
+    """El aviso para el diagnóstico: quedan los nombres de todos los campos y se tapan sus valores."""
+    if isinstance(value, dict):
+        return {
+            key: item if key in EVENT_FIELDS and not isinstance(item, (dict, list)) else hide_event(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [hide_event(item) for item in value]
+    return value if value is None or isinstance(value, bool) else "**oculto**"
 
 
 @dataclass

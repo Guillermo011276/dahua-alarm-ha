@@ -19,7 +19,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 
 from .const import CONNECTION_INTERCOM, CONNECTION_MONITOR
-from .ipc_base import ABILITIES, CameraData
+from .ipc_base import ABILITIES, CameraData, event_fields
 from .ipc_control import AUDIO_NUMBERS, IMAGE_NUMBERS, SETTINGS, CameraControl, Choice, Number, _field
 from .ipc_lan import DETECTIONS, NOTICES, LanCameraCoordinator
 from .local.dhip import LocalClosedError, LocalError
@@ -168,7 +168,9 @@ class IntercomCoordinator(LanCameraCoordinator):
                 self._add(self.data, "DoorStatus")
         super()._handle_event(event)
         if kind not in NOISE and kind not in DETECTIONS and kind not in NOTICES:
-            self._emit_event({"type": code, "action": event.get("Action"), "time": int(time.time() * 1000), **details})
+            self._emit_event({
+                **event_fields(event), "type": code, "action": event.get("Action"), "time": int(time.time() * 1000),
+            })
         self.async_update_listeners()
 
     @callback
@@ -252,8 +254,9 @@ class MonitorCoordinator(LanCameraCoordinator):
         code = str(event.get("Code") or "")
         if code.lower() in NOISE:
             return
-        details = event.get("Data") if isinstance(event.get("Data"), dict) else {}
-        self._emit_event({"type": code, "action": event.get("Action"), "time": int(time.time() * 1000), **details})
+        self._emit_event({
+            **event_fields(event), "type": code, "action": event.get("Action"), "time": int(time.time() * 1000),
+        })
         self.async_update_listeners()
 
 

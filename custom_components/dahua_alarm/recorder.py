@@ -31,7 +31,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_LOCAL_HOST, CONF_LOCAL_PASSWORD, CONF_LOCAL_USER, DOMAIN
 from .devices import async_register_child, child_info, info_fields
 from .intercom import NOISE
-from .ipc_base import ABILITIES, CameraBaseCoordinator, CameraData
+from .ipc_base import ABILITIES, CameraBaseCoordinator, CameraData, event_fields
 from .ipc_control import (
     _MISSING,
     DETECTION_NUMBERS,
@@ -768,10 +768,10 @@ class RecorderCoordinator(LanCameraCoordinator):
             return
         index = event.get("Index")
         if code.startswith("storage") or code in ("netabort", "ipconflict", "loginfailure") or index not in self.channels:
-            details = event.get("Data") if isinstance(event.get("Data"), dict) else {}
             self._emit_event({
+                **event_fields(event),
                 "type": str(event.get("Code")), "action": event.get("Action"), "index": index,
-                "time": int(time.time() * 1000), **details,
+                "time": int(time.time() * 1000),
             })
             self.async_update_listeners()
             return

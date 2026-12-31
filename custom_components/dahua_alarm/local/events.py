@@ -34,6 +34,9 @@ KNOWN_EVENTS = [
 # Aviso interno que la 3800 repite cada 10 s: no es un evento de la alarma.
 IGNORED_EVENTS = {"DGSErrorReport"}
 
+# Datos que nunca pasan a los atributos del evento (quedarían en el historial).
+_SECRET = ("password", "passwd", "pwd", "secret", "token", "cardno", "usercode")
+
 # Modo que pide cada tecla del llavero.
 KEY_MODES = {"T": "arm_away", "p1": "arm_home", "P1": "arm_home", "D": "disarm"}
 KEY_GAP = 1.0  # segundos
@@ -103,6 +106,8 @@ class LocalEventEntity(FreshEventEntity):
         data = event.get("Data")
         if isinstance(data, dict):
             for key, value in data.items():
+                if any(word in key.lower() for word in _SECRET):
+                    continue
                 if isinstance(value, (str, int, float, bool)) or value is None:
                     attributes[key] = value
         if zone is not None:
