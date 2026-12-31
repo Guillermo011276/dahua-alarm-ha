@@ -21,8 +21,10 @@
 #      {% else %}armed_custom_bypass{% endif %}
 #
 #    Arm away / Arm home / Disarm actions: run in parallel, for each area, the
-#    matching alarm_control_panel action with  code: "{{ code }}"  and
-#    "continue on error" enabled (so an area with an open door does not stop the rest).
+#    matching alarm_control_panel action with  code: "{{ code }}".
+#    Leave "continue on error" off: in parallel every area is tried anyway (an open
+#    door does not stop the rest), and a wrong code shows an error. With it on, the
+#    error is hidden and the card can look armed when nothing was armed.
 #    The integration checks the code; the helper only passes it on.
 # 2. Create a dashboard (Settings → Dashboards → Add dashboard), open it,
 #    "Edit dashboard" → ⋮ → "Raw configuration editor" and paste the block below,
