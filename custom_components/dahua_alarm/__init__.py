@@ -16,6 +16,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
+from .alarm_card import async_register as async_register_alarm_card
 from .api import DolynkClient
 from .arm_prompt import async_register as async_register_arm_prompt
 from .cache import HubCache
@@ -44,6 +45,7 @@ from .devices import async_detach_children, async_register_child, async_register
 from .coordinator import DahuaAlarmCoordinator, parse_device_ids
 from .entity import async_register_devices
 from .events import DahuaEventListener
+from .lockout import async_setup_lockout, get_lockout
 
 PLATFORMS: list[Platform] = [
     Platform.ALARM_CONTROL_PANEL,
@@ -100,6 +102,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async_register_firmware(hass)
     await async_register_arm_prompt(hass)
+    await async_setup_lockout(hass)
+    await async_register_alarm_card(hass)
 
     async def search() -> None:
         from . import discovery
@@ -388,6 +392,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         from .recorder import saved_store
 
         await saved_store(hass, entry.entry_id).async_remove()
+    get_lockout(hass).release(entry.entry_id)
     await HubCache(hass, entry.entry_id).async_remove()
     await trigger_store(hass, entry.entry_id).async_remove()
     for device_id in parse_device_ids(entry.options.get(CONF_DEVICE_IDS)):

@@ -1504,6 +1504,18 @@
     "invalid_code": {
       "message": "Código incorrecto."
     },
+    "wrong_code": {
+      "message": "Código incorrecto. Intentos antes de que se bloquee el teclado: {left}."
+    },
+    "code_locked": {
+      "message": "Demasiados códigos incorrectos: el teclado está bloqueado por {minutes} min. Para desarmar ahora, usá DMSS, el llavero o el teclado físico. Armar sí se puede."
+    },
+    "code_locked_full": {
+      "message": "Demasiados códigos incorrectos: el teclado está bloqueado. Para liberarlo, desarmá desde DMSS, el llavero o el teclado físico. Armar sí se puede."
+    },
+    "locked_change": {
+      "message": "El teclado está bloqueado: no se puede cambiar un área armada desde Home Assistant."
+    },
     "no_hub_password": {
       "message": "Falta la clave de la central o el código en las opciones de la integración."
     },

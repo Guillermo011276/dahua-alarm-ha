@@ -2,6 +2,21 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 31/12/2026 · Versión 0.61.0b1: teclado y tarjeta propios
+
+- **Tarjeta `custom:dahua-alarm-card`** (`alarm_card.js`), sin ayudantes ni componentes extra: "Toda la casa" y cada área. Verde = armada, gris = desarmada y lista, naranja = para mirar (algo abierto, armado parcial o sin conexión), rojo = disparada. Se carga sola, como el cartel "¿Activar igual?", que sigue igual.
+- **Teclado:** cada dígito se ve un segundo y se tapa, el error sale en rojo y las teclas se leen con `event.code`, así anda el numérico con Bloq Num apagado.
+- **Bloqueo por códigos incorrectos (`lockout.py`):** 3 errores bloquean 1 minuto; después 5, 10, 30 y 60, y después del todo. Lo controla la integración, no la tarjeta: vale también para el teclado de Home Assistant y los servicios. Se cuenta por usuario y por entrada, y se guarda en `.storage` (sin el código): reiniciar no lo borra.
+  - Un pedido con el mismo código a varias áreas es un solo intento: se compara el `context.id`. Ese mismo pedido tampoco arma "gratis" el resto de las áreas si con él se llegó al bloqueo.
+  - Bloqueado no se desarma ni con el código correcto. Armar sí, **sin validar el código**: si se validara, la respuesta serviría para adivinarlo. No se cambia un área armada a "En casa" ni se rearma una disparada, y armar sin código no da por atendido un pánico.
+  - Sin usuario (automatizaciones) no cuenta, no se bloquea y no libera. Sin código tampoco cuenta.
+  - Lo libera un desarmado de afuera (DMSS, teclado físico, llavero): un área pasa a desarmada sin que Home Assistant lo haya pedido en los últimos 60 s. Por DoLynk se esperan además 60 s después de un armado propio, porque la nube puede mostrar el modo anterior.
+  - Con el área ya desarmada, desarmar desde afuera no manda ningún aviso (medido en una ARC3800H): para liberar, primero hay que armar.
+- **Atributos `blockers_away` y `blockers_home`** en los paneles locales: lo que hoy impediría armar en cada modo (`live_reasons`). No van al historial. No incluyen fallas de la central (batería, red). Por DoLynk no están: la tarjeta dice "Desarmada", sin "lista para armar".
+- **Comandos de la pantalla (`alarm_card.py`):** `dahua_alarm/keypad` (estado del bloqueo) y `dahua_alarm/alarm_set`, que valida todas las áreas antes de mover alguna, contesta enseguida y después informa cómo quedó cada una. Respetan los permisos del usuario.
+- **Orden de carga:** el archivo puede correr antes que Home Assistant, que al arrancar reemplaza el registro de elementos y pierde lo anotado antes. Por eso se espera a que exista `home-assistant`. Visto en la prueba con navegador.
+- 361 pruebas: 19 nuevas, 2 de ellas con la pantalla real de Home Assistant en Chromium. Falta probarlo con una central real.
+
 ## 31/12/2026 · Versión 0.60.0b1: audio en los dos sentidos
 
 - **Hablar por la cámara** desde el video en vivo, con el botón de Home Assistant (2026.11 o posterior, opción del Laboratorio). Se ofrece en cámaras directas que declaran `AudioOutputChannels`, con el video principal en H.264. La voz va en G.711A a 8 kHz.

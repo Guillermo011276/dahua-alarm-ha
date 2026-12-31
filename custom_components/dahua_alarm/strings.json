@@ -1504,6 +1504,18 @@
     "invalid_code": {
       "message": "Invalid code."
     },
+    "wrong_code": {
+      "message": "Invalid code. Attempts left before the keypad locks: {left}."
+    },
+    "code_locked": {
+      "message": "Too many invalid codes: the keypad is locked for {minutes} min. To disarm now, use DMSS, the keyfob or the physical keypad. Arming is still possible."
+    },
+    "code_locked_full": {
+      "message": "Too many invalid codes: the keypad is locked. Disarm from DMSS, the keyfob or the physical keypad to release it. Arming is still possible."
+    },
+    "locked_change": {
+      "message": "The keypad is locked: an armed area cannot be changed from Home Assistant."
+    },
     "no_hub_password": {
       "message": "The alarm hub password or the code is missing in the integration options."
     },

@@ -204,6 +204,19 @@ El evento del botón de pánico es `RCEmergencyCall` por DoLynk y `AlarmLocal` p
 - **Teclado bloqueado:** si alguien pone varias veces un código equivocado, el teclado se bloquea y llega el evento `KeypadLock` (acción `Start`; al desbloquearse, `Stop`). Sirve para avisar al celular: el ejemplo está en `docs/examples/automations.yaml`. Se desbloquea solo al pasar el "Tiempo de bloqueo" (3 a 180 minutos); mientras tanto se puede armar y desarmar desde Home Assistant o DMSS.
 - **Automatizaciones:** si arma una automatización, un script o un asistente de voz, se fuerza solo (si la opción está activa). El servicio `dahua_alarm.arm_with_confirmation` devuelve si armó y los motivos; para usarlo en una automatización hay que agregar `response_variable`. **Desde una automatización no hace falta poner el código** para armar. **Desarmar siempre pide el código.**
 
+### 9.0 La tarjeta de la alarma, con teclado propio
+Viene con la integración. En un panel: **Editar → Agregar tarjeta → Alarma Dahua**, o a mano con `type: custom:dahua-alarm-card`. Si no aparece, recargá la página.
+- **Qué muestra:** toda la casa y cada área. **Verde**, armada. **Gris**, desarmada y lista. **Naranja**, algo para mirar: qué está abierto, qué área falta armar o sin conexión. **Rojo**, disparada.
+- **Lo que está abierto se ve antes de armar.** Solo por conexión local; por DoLynk el área dice "Desarmada".
+- **Opciones:** `title` (nombre), `entities` (áreas; vacío = todas) y `show_areas: false` para ver solo el total.
+- **Teclado:** se puede usar el de la computadora, también el numérico con Bloq Num apagado. Cada dígito se ve un segundo.
+
+**Si se equivocan de código:** a los 3 errores se bloquea 1 minuto; después 5, 10, 30 y 60 minutos, y después del todo. Vale para cualquier pantalla, también para el teclado de Home Assistant, y se cuenta por usuario. El código correcto, sin bloqueo, vuelve la cuenta a cero.
+- **Bloqueado no se puede desarmar desde Home Assistant**, ni con el código correcto. **Armar sí**, sin código; no se puede pasar de Ausente a En casa.
+- **Para desarmar ya:** DMSS, el llavero o el teclado físico. Eso también libera el bloqueo.
+- **Si está todo desarmado y con bloqueo completo:** armá desde Home Assistant y desarmá desde DMSS, el llavero o el teclado físico.
+- **Reiniciar Home Assistant no lo borra.** Las automatizaciones no suman errores ni se bloquean.
+
 ### 9.1 El cartel "¿Activar igual?" se instala solo
 Al instalar la integración, el cartel queda funcionando. **No hay que crear ninguna automatización ni instalar otro componente**, y por eso no figura en la lista de automatizaciones.
 - **Cuándo aparece:** solo si la central rechaza un armado hecho por una persona. Si arma una automatización no pregunta: se fuerza, si esa opción está activa.
@@ -218,7 +231,7 @@ Al instalar la integración, el cartel queda funcionando. **No hay que crear nin
 
 **Para usarlo en tus automatizaciones:** cada rechazo dispara el evento `dahua_alarm_arm_rejected` (área, modo, motivos y usuario). El dato `arms_unanswered` dice si se va a activar sola. Durante esos 2 minutos, `dahua_alarm.confirm_arm` arma igual y `dahua_alarm.cancel_arm` lo descarta.
 
-Es lo único que la integración agrega a las pantallas. **No crea automatizaciones:** las de `docs/examples/automations.yaml` son opcionales.
+El cartel y la tarjeta (9.0) es lo único que la integración agrega a las pantallas. **No crea automatizaciones:** las de `docs/examples/automations.yaml` son opcionales.
 
 ## 10. Quitar equipos y cortes
 - **Orden:** el equipo principal (central, grabador o switch) aparece siempre primero, y debajo lo que cuelga de él. El modelo, el número de serie y la versión de cada accesorio están en su sensor **Modelo**.

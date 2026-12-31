@@ -134,6 +134,8 @@ class LocalAreaPanel(DahuaAreaPanel):
     """Panel de un área por la conexión local."""
 
     coordinator: LocalCoordinator
+    _settle = 0.0  # la central muestra el modo real en el momento
+    _unrecorded_attributes = frozenset({"blockers_away", "blockers_home"})
 
     def __init__(self, coordinator: LocalCoordinator, entry: ConfigEntry, index: int, name: str) -> None:
         CoordinatorEntity.__init__(self, coordinator)
@@ -169,7 +171,12 @@ class LocalAreaPanel(DahuaAreaPanel):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"modo_central": self._mode}
+        """El modo de la central y lo que hoy impediría armar en cada modo (para la tarjeta)."""
+
+        def blockers(mode: str) -> list[str]:
+            return [shown(self.hass, reason) for reason in live_reasons(self.coordinator, self.index, mode)]
+
+        return {"modo_central": self._mode, "blockers_away": blockers("T"), "blockers_home": blockers("p1")}
 
     async def _async_operator(self) -> str:
         """Nombre de quien pide el cambio, para los registros de la central."""

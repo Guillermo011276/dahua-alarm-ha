@@ -7,6 +7,7 @@ from typing import Any
 import asyncio
 from collections.abc import Callable
 import logging
+import math
 import time
 
 import voluptuous as vol
@@ -19,7 +20,7 @@ from homeassistant.components.alarm_control_panel import (
 )
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, SupportsResponse, callback
+from homeassistant.core import Context, HomeAssistant, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_platform
@@ -28,6 +29,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .alarm_card import DATA_PANELS
 from .api import DolynkError
 from .arm_prompt import async_close as async_close_prompt
 from .const import (
@@ -50,6 +52,7 @@ from .const import (
 )
 from .coordinator import DahuaAlarmCoordinator
 from .entity import hub_device_info
+from .lockout import get_lockout
 from .texts import shown
 
 _LOGGER = logging.getLogger(__name__)
@@ -62,6 +65,8 @@ MODE_TO_STATE = {
 
 # Texto cuando la central no cambia de modo y no informa el motivo.
 NO_REASON_TEXT = "la central no confirmó el cambio y no informó el motivo"
+
+OWN_ORDER = 60.0  # segundos en que un desarmado se toma como el que pidió Home Assistant
 
 CONFIRM_TIMEOUT = 8.0  # segundos que se espera a que el área cambie de modo
 
@@ -138,6 +143,9 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
     """Estado de armado de un área; arma y desarma si hay clave de la central."""
 
     _attr_has_entity_name = True
+    # DoLynk puede mostrar por un rato el modo anterior: un "desarmada" recién armada desde
+    # Home Assistant no cuenta como desarmado de afuera hasta que pase este tiempo.
+    _settle = 60.0
 
     def __init__(
         self,
@@ -156,6 +164,10 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
 
     def _init_access(self, entry: ConfigEntry, hub_password: str | None) -> None:
         """Claves y opciones de armado (también las usa el panel de la conexión local)."""
+        self.entry_id = entry.entry_id
+        # Para reconocer un desarmado hecho desde afuera (libera el teclado bloqueado).
+        self._seen_armed = False
+        self._own_arm = self._own_disarm = float("-inf")
         self._hub_password: str = hub_password or ""
         self._code: str = entry.options.get(CONF_CODE) or ""
         self._force: bool = bool(entry.options.get(CONF_FORCE_ARM, False))
@@ -298,7 +310,26 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
         return {area for area, mode in self._hub_modes().items() if mode and mode != ARM_MODE_DISARMED}
 
     @callback
+    def _watch_outside(self) -> None:
+        """Si desarmaron desde DMSS, el teclado físico o el llavero, libera el teclado bloqueado."""
+        mode, now = self._mode, time.monotonic()
+        if mode is None:
+            return
+        if mode != ARM_MODE_DISARMED:
+            self._seen_armed = True
+        elif self._seen_armed and now - self._own_arm >= self._settle:
+            self._seen_armed = False
+            if now - self._own_disarm > OWN_ORDER:
+                get_lockout(self.hass).release(self.entry_id)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.hass.data.setdefault(DATA_PANELS, {})[self.entity_id] = self
+        self._watch_outside()
+
+    @callback
     def _handle_coordinator_update(self) -> None:
+        self._watch_outside()
         if self._pending is not None:
             armed = self._armed_now()
             if self._armed_areas - armed:
@@ -311,6 +342,7 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
 
     async def async_will_remove_from_hass(self) -> None:
         self._stop_pending_timer()
+        self.hass.data.get(DATA_PANELS, {}).pop(self.entity_id, None)
         await super().async_will_remove_from_hass()
 
     def _async_unanswered(self, mode: str, reasons: list[str]) -> Callable[[Any], Any]:
@@ -324,7 +356,7 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
                 return
             _LOGGER.warning("Área %s de %s: sin respuesta, se activa igual", self._area_id, self._device_id)
             try:
-                await self._async_set_mode(mode, self._code, force=True)
+                await self.async_order(mode, self._code, force=True)
             except HomeAssistantError as err:
                 _LOGGER.error("Área %s de %s: no se pudo activar: %s", self._area_id, self._device_id, err)
                 self._notify_rejected(mode, reasons)
@@ -362,23 +394,80 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
                 translation_domain=DOMAIN, translation_key="confirm_expired"
             )
         # El código ya se validó en el intento rechazado.
-        await self._async_set_mode(pending[0], self._code, force=True)
+        await self.async_order(pending[0], self._code, force=True)
 
     async def async_cancel_arm(self) -> None:
         """No activar: descarta el rechazo pendiente y su notificación."""
         self._forget_rejection()
         persistent_notification.async_dismiss(self.hass, self._notification_id)
 
-    def _check_access(self, code: str | None) -> None:
-        """Valida que haya clave de la central y que el código de HA sea correcto."""
+    @property
+    def is_asking(self) -> bool:
+        """True si un armado rechazado espera respuesta en el cartel "¿Activar igual?"."""
+        return self._pending is not None
+
+    def is_in_mode(self, mode: str) -> bool:
+        return self._mode == mode
+
+    def _is_locked(self, context: Context | None) -> bool:
+        """True si el teclado está bloqueado para quien hizo el pedido."""
+        user = context.user_id if context else None
+        return bool(user and self._code and get_lockout(self.hass).is_locked(self.entry_id, user))
+
+    def authorize(self, mode: str, code: str | None, context: Context | None) -> None:
+        """Valida que haya clave de la central y que el código de HA sea correcto.
+
+        Los errores de una persona se cuentan y bloquean el teclado (ver lockout.py). Los de una
+        automatización, no: no hay nadie probando códigos.
+        """
         if not self._hub_password:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="no_hub_password"
             )
-        if (code or "") != self._code:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN, translation_key="invalid_code"
-            )
+        code = code or ""
+        user = context.user_id if context and self._code else None
+        lockout = get_lockout(self.hass)
+        if user and lockout.is_repeated(self.entry_id, user, context, code):
+            # El mismo intento ya falló en otra área: no se cuenta otra vez ni, si con él se
+            # bloqueó el teclado, se arma sin código.
+            raise self._code_error("invalid_code")
+        if self._is_locked(context):
+            self._authorize_locked(mode, user)
+            return
+        if code == self._code:
+            if user:
+                lockout.reset(self.entry_id, user)
+            return
+        if user and code:  # sin código no es un intento de adivinarlo
+            lockout.fail(self.entry_id, user, context, code)
+            if self._is_locked(context):
+                raise self._lock_error(user)
+            raise self._code_error("wrong_code", left=lockout.attempts(self.entry_id, user))
+        raise self._code_error("invalid_code")
+
+    def _authorize_locked(self, mode: str, user: str) -> None:
+        """Con el teclado bloqueado solo se puede armar, sin mirar el código."""
+        if mode == ARM_MODE_DISARMED:
+            raise self._lock_error(user)
+        if self._mode == mode:
+            return
+        # Pasar de Ausente a En casa apaga sensores, y rearmar un área disparada podría callarla.
+        armed = self._mode != ARM_MODE_DISARMED
+        if armed and (mode != ARM_MODE_AWAY or self.alarm_state == AlarmControlPanelState.TRIGGERED):
+            raise self._code_error("locked_change")
+
+    def _code_error(self, key: str, **values: Any) -> ServiceValidationError:
+        return ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key=key,
+            translation_placeholders={name: str(value) for name, value in values.items()} or None,
+        )
+
+    def _lock_error(self, user: str) -> ServiceValidationError:
+        left = get_lockout(self.hass).left(self.entry_id, user)
+        if left is None:
+            return self._code_error("code_locked_full")
+        return self._code_error("code_locked", minutes=max(1, math.ceil(left / 60)))
 
     def _called_by_person(self, context: Any = None) -> bool:
         """True si el pedido viene de una persona (tiene usuario en el contexto)."""
@@ -447,7 +536,22 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
     async def _async_set_mode(
         self, mode: str, code: str | None, force: bool = False
     ) -> None:
-        self._check_access(code)
+        context = getattr(self, "_context", None)
+        self.authorize(mode, code, context)
+        if mode != ARM_MODE_DISARMED and self._mode == mode and self._is_locked(context):
+            return  # ya está así: sin código no se le repite la orden a la central
+        await self.async_order(mode, code, force)
+
+    def _mark_own(self, mode: str) -> None:
+        """Anota que el cambio lo pide Home Assistant."""
+        if mode == ARM_MODE_DISARMED:
+            self._own_disarm = time.monotonic()
+        else:
+            self._own_arm = time.monotonic()
+
+    async def async_order(self, mode: str, code: str | None, force: bool = False) -> None:
+        """Manda la orden a la central. El pedido ya tiene que estar autorizado."""
+        self._mark_own(mode)
         self._request_seq += 1
         seq = self._request_seq
         if mode == ARM_MODE_DISARMED:
@@ -504,7 +608,9 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
         persistent_notification.async_dismiss(self.hass, self._notification_id)
         self._forget_rejection()
         # Desarmar (o armar) da por atendido un pánico o una zona de 24 horas.
-        self.coordinator.emergencies.clear(self._area_key)
+        # Con el teclado bloqueado no: se armó sin código.
+        if not self._is_locked(context):
+            self.coordinator.emergencies.clear(self._area_key)
         if reasons:
             _LOGGER.warning(
                 "Área %s de %s: DoLynk informó avisos al cambiar el modo: %s",
@@ -529,8 +635,12 @@ class DahuaAreaPanel(CoordinatorEntity[DahuaAlarmCoordinator], AlarmControlPanel
                     translation_domain=DOMAIN, translation_key="no_hub_password"
                 )
         else:
-            self._check_access(code)
+            context = getattr(self, "_context", None)
+            self.authorize(SERVICE_MODES[mode], code, context)
+            if self._mode == SERVICE_MODES[mode] and self._is_locked(context):
+                return {"armed": True, "reasons": []}
         arm_mode = SERVICE_MODES[mode]
+        self._mark_own(arm_mode)
         reasons = [shown(self.hass, r) for r in await self._async_send_mode(arm_mode, force)]
         if not reasons or force:
             await self._async_refresh_mode(arm_mode)

@@ -204,6 +204,19 @@ The panic button event is `RCEmergencyCall` through DoLynk and `AlarmLocal` on t
 - **Keypad locked:** if someone enters a wrong code several times, the keypad locks and the `KeypadLock` event arrives (action `Start`; when it unlocks, `Stop`). Useful to notify your phone: the example is in `docs/examples/automations.yaml`. It unlocks by itself after the "Lock time" (3 to 180 minutes); meanwhile you can arm and disarm from Home Assistant or DMSS.
 - **Automations:** when an automation, a script or a voice assistant arms, it is forced automatically (if the option is enabled). The service `dahua_alarm.arm_with_confirmation` returns whether it armed and why not; to use it in an automation, add `response_variable`. **An automation does not need the code** to arm. **Disarming always asks for the code.**
 
+### 9.0 The alarm card, with its own keypad
+It comes with the integration. On a dashboard: **Edit → Add card → Dahua alarm**, or by hand with `type: custom:dahua-alarm-card`. If it is not listed, reload the page.
+- **What it shows:** the whole house and each area. **Green**, armed. **Gray**, disarmed and ready. **Orange**, something to look at: what is open, which area is still off, or not connected. **Red**, triggered.
+- **You see what is open before arming.** Local connection only; through DoLynk the area just says "Disarmed".
+- **Options:** `title`, `entities` (areas; empty = all) and `show_areas: false` to see only the total.
+- **Keypad:** the computer keyboard works too, including the number pad with Num Lock off. Each digit is visible for one second.
+
+**Wrong codes:** after 3 errors the keypad locks for 1 minute; then 5, 10, 30 and 60 minutes, and then completely. This applies to every screen, including Home Assistant's own keypad, and is counted per user. The right code, while not locked, resets the count.
+- **While locked you cannot disarm from Home Assistant**, not even with the right code. **You can still arm**, without a code; you cannot go from Away to Home.
+- **To disarm right away:** DMSS, the keyfob or the physical keypad. That also releases the lock.
+- **If everything is disarmed and the keypad is completely locked:** arm from Home Assistant, then disarm from DMSS, the keyfob or the physical keypad.
+- **Restarting Home Assistant does not clear it.** Automations do not add errors and are never locked.
+
 ### 9.1 The "Arm anyway?" pop-up installs itself
 Once the integration is installed, the pop-up works. **There is no automation to create and no other component to install**, which is why it is not in the automations list.
 - **When it appears:** only if the hub rejects an arming made by a person. If an automation arms, nobody is asked: it is forced, if that option is enabled.
@@ -218,7 +231,7 @@ Once the integration is installed, the pop-up works. **There is no automation to
 
 **To use it in your automations:** each rejection fires the event `dahua_alarm_arm_rejected` (area, mode, reasons and user). The `arms_unanswered` field says whether it will arm by itself. During those 2 minutes, `dahua_alarm.confirm_arm` arms anyway and `dahua_alarm.cancel_arm` discards it.
 
-This is the only thing the integration adds to the screens. **It creates no automations:** the ones in `docs/examples/automations.yaml` are optional.
+The pop-up and the card (9.0) are the only things the integration adds to the screens. **It creates no automations:** the ones in `docs/examples/automations.yaml` are optional.
 
 ## 10. Removing devices and outages
 - **Order:** the main device (hub, recorder or switch) always comes first, with what hangs from it below. The model, serial number and firmware of each accessory are in its **Model** sensor.
