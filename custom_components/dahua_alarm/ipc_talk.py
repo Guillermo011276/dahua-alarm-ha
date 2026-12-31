@@ -84,6 +84,7 @@ class _Camera:
         self._tasks: list[asyncio.Task[None]] = []
         self._writer: asyncio.StreamWriter | None = None
         self._base = url
+        self._playing = False
         self._pending = False  # hay un canal nuevo que espera el PLAY
         self._rtp = [secrets.randbelow(1 << 15), secrets.randbelow(1 << 31), secrets.randbits(32)]
         self._source: tuple[Any, int, float] | None = None
@@ -224,10 +225,16 @@ class _Camera:
         """Hace falta de nuevo cada vez que se suma un canal; no corta los que ya andan."""
         if not self._pending:
             return
+        if not self._playing:
+            # Sumada con el video andando, la cámara la acepta pero no la reproduce.
+            for track in self.tracks:
+                if track.voice:
+                    await self.async_setup(track)
         status, _headers_, _body = await self._async_ask("PLAY", self._base)
         if status != 200:
             raise TalkError(f"PLAY: {status}")
         self._pending = False
+        self._playing = True
 
     def talk(self, source: Any, track: _Track, packet: bytes) -> None:
         """Voz hacia la cámara. Numeración propia y corrida: puede hablar uno y después otro."""
@@ -241,6 +248,8 @@ class _Camera:
             self._rtp[1] += int((now - self._source[2]) * VOICE_RATE)
         else:
             self._rtp[1] += (stamp - self._source[1]) & 0xFFFFFFFF
+        if self._source is None or self._source[0] is not source:
+            _LOGGER.debug("Empieza la voz: canal %s, %s bytes, encabezado %s", track.channel, len(packet), packet[:2].hex())
         self._source = source, stamp, now
         self._rtp[0] = (self._rtp[0] + 1) & 0xFFFF
         self._rtp[1] &= 0xFFFFFFFF
