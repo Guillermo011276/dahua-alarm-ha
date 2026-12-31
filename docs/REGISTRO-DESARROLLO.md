@@ -13,7 +13,8 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 - **Portero, cámara aparte `camera_talk` ("Hablar"):** la común sigue con `#backchannel=0`; el canal de voz se pide solo mientras la otra está abierta. Medido en un VTO2211G-WP: con el canal abierto no manda `BackKeyLight` de llamada.
 - **El VTO2211G-WP pide la voz en L16 a 16 kHz** y go2rtc no la manda: contesta que sí y no envía nada. El puente le ofrece G.711A a 8 kHz y la convierte (`_offer`, `_plain`), sin tocar el formato de audio del portero.
 - **Demora que se acumula:** tras una pausa (Wi-Fi flojo, máquina virtual trabada) la voz llega toda junta y el equipo la reproduce entera, tarde, el resto de la charla. En el VTO2211G-WP llegó a 6 a 9 s. El puente calcula cuánto le queda por reproducir y saltea lo que pasa de `MAX_LATE` (0,5 s); si durante unos 2 s siempre sobró voz (`SPARE`), saltea un paquete más, hasta volver a la demora mínima; el búfer de envío es chico para que la cola no se esconda en el sistema. Medido con un tono: 0,9 s a los 6 s de abrir (antes del cambio) y 1,8 s a los 22 s (con el cambio), ida y vuelta.
-- 342 pruebas: 16 nuevas.
+- **H.265 forzado por el grabador** (`SyncLocalityConfig.H265Enable`, general, no por canal): cambia las cámaras solo, no únicamente al agregarlas, aunque en ellas se elija H.264. Al elegir H.264 en una cámara directa que también está en un grabador cargado con ese ajuste prendido, sale una notificación; no se cambia nada del grabador. El ajuste pasa a llamarse "Pasar las cámaras a H.265".
+- 344 pruebas: 18 nuevas.
 
 ## 30/12/2026 · Versión 0.59.0b2: sin código de versiones viejas
 

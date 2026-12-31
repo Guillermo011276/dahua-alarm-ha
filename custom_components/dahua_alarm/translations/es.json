@@ -903,7 +903,7 @@
         "name": "Pisar grabaciones viejas"
       },
       "nvr_auto_h265": {
-        "name": "Pasar a H.265 las cámaras que se agregan"
+        "name": "Pasar las cámaras a H.265"
       },
       "door_open_alarm": {
         "name": "Alarma: puerta que quedó abierta"

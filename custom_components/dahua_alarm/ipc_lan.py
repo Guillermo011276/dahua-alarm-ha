@@ -16,13 +16,14 @@ from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import quote
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from .const import CONF_LOCAL_HOST, CONF_LOCAL_PASSWORD, CONF_LOCAL_USER
+from .const import CONF_LOCAL_HOST, CONF_LOCAL_PASSWORD, CONF_LOCAL_USER, DOMAIN
 from .ipc_base import (
     ABILITIES,
     DETECTION_HOLD,
@@ -35,7 +36,7 @@ from .ipc_base import (
     CameraBaseCoordinator,
     CameraData,
 )
-from .ipc_control import CameraControl, same_setting
+from .ipc_control import VIDEO_FORMAT, CameraControl, same_setting
 from .ipc_local import CameraLocal
 from .ipc_talk import TalkBridge
 from .local.dhip import LocalError
@@ -348,7 +349,36 @@ class LanCameraCoordinator(CameraBaseCoordinator):
     async def async_choose(self, key: str, option: str) -> None:
         await self._async_order(self.control.async_choose(key, option))
         self.data.choices[key] = option
+        if key == VIDEO_FORMAT:
+            self._warn_forced_format(option)
         self.async_update_listeners()
+
+    def _warn_forced_format(self, option: str) -> None:
+        """Hay grabadores que vuelven a pasar sus cámaras a H.265: se avisa, no se les cambia nada."""
+        notice = f"{DOMAIN}_h265_{self.device_id}"
+        recorder = next((
+            entry for entry in self.hass.config_entries.async_loaded_entries(DOMAIN)
+            if (data := getattr(entry.runtime_data, "data", None)) is not None
+            and getattr(data, "abilities", {}).get("autoH265")
+            and any(channel.serial == self.device_id for channel in entry.runtime_data.channels.values())
+        ), None)
+        if option != "h264" or recorder is None:
+            persistent_notification.async_dismiss(self.hass, notice)
+            return
+        camera, name = self.data.details.get("deviceName"), recorder.title
+        if self.hass.config.language.startswith("es"):
+            title = f"{camera}: el grabador puede volver a pasarla a H.265"
+            message = (
+                f"«{name}» tiene prendido **Pasar las cámaras a H.265**: puede cambiarla solo, aunque se elija H.264. "
+                "Para que quede en H.264, apagar ese ajuste en el grabador."
+            )
+        else:
+            title = f"{camera}: the recorder may switch it back to H.265"
+            message = (
+                f"“{name}” has **Switch cameras to H.265** turned on: it may change the camera by itself, even after "
+                "you choose H.264. To keep H.264, turn that setting off on the recorder."
+            )
+        persistent_notification.async_create(self.hass, message, title=title, notification_id=notice)
 
     async def async_set_number(self, key: str, value: int) -> None:
         await self._async_order(self.control.async_set_number(key, value))
