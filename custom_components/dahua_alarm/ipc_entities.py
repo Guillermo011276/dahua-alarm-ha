@@ -7,6 +7,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from functools import partial
 from typing import Any
+from urllib.parse import urlsplit
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.components.button import ButtonDeviceClass, ButtonEntity
@@ -117,6 +118,13 @@ class DahuaCamera(CameraBase, Camera):
             return None
         return CameraEntityCapabilities(two_way_audio=self._can_talk())
 
+    def _talks_here(self) -> bool:
+        """Se puede hablar y el servidor de video es el de Home Assistant (en el mismo equipo)."""
+        if not self._can_talk() or not getattr(self.camera_capabilities, "two_way_audio", False):
+            return False
+        server = getattr(self.hass.data.get("go2rtc"), "url", None) or ""
+        return urlsplit(server).hostname in ("localhost", "127.0.0.1")
+
     async def stream_source(self) -> str | None:
         """Dirección del video. En pantalla (WebRTC) se convierte a H.264 mientras se mira,
         solo si la cámara manda H.265: muchos navegadores no lo reproducen."""
@@ -124,6 +132,8 @@ class DahuaCamera(CameraBase, Camera):
         codec = self._codec() or ""
         if url is None or self._original_video:
             return url
+        if self._talks_here() and (bridge := await self.coordinator.async_talk_url()):
+            return bridge
         if codec.startswith("H.264"):
             return url + self.coordinator.view_options
         width = "" if self._sub_stream else f"#width={VIEW_WIDTH}"

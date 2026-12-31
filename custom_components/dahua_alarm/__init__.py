@@ -240,6 +240,7 @@ async def _async_setup_camera_local(hass: HomeAssistant, entry: ConfigEntry) -> 
         camera = LanCameraCoordinator(hass, entry)
     entry.async_on_unload(camera.local.async_stop)
     entry.async_on_unload(camera.async_stop)
+    entry.async_on_unload(camera.async_stop_bridge)
     await camera.async_open()
     if kind == CONNECTION_RECORDER:
         await camera.async_load_saved()

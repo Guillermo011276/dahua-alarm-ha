@@ -37,6 +37,7 @@ from .ipc_base import (
 )
 from .ipc_control import CameraControl, same_setting
 from .ipc_local import CameraLocal
+from .ipc_talk import TalkBridge
 from .local.dhip import LocalError
 from .texts import config_error, shown
 
@@ -115,6 +116,7 @@ class LanCameraCoordinator(CameraBaseCoordinator):
         self.dome: Any = None  # ipc_dome.Dome, si tiene zoom óptico
         self._dome_unknown = True
         self._following: asyncio.Task[None] | None = None
+        self._bridge: TalkBridge | None = None
 
     async def async_open(self) -> None:
         """Primera conexión y datos del equipo."""
@@ -144,6 +146,11 @@ class LanCameraCoordinator(CameraBaseCoordinator):
         if self._reread is not None:
             self._reread()
             self._reread = None
+
+    async def async_stop_bridge(self) -> None:
+        if self._bridge is not None:
+            bridge, self._bridge = self._bridge, None
+            await bridge.async_stop()
 
     # --- Lectura ---
 
@@ -428,6 +435,14 @@ class LanCameraCoordinator(CameraBaseCoordinator):
         el usuario; con la común, ofrece el canal.
         """
         return self.control.has_talk and not self.view_options and (self.codec() or "").startswith("H.264")
+
+    async def async_talk_url(self) -> str | None:
+        """Video principal por el puente que permite hablar (ver ipc_talk.py)."""
+        if self._bridge is None:
+            data = self.config_entry.data
+            url = f"rtsp://{data[CONF_LOCAL_HOST]}:{RTSP_PORT}/cam/realmonitor?channel=1&subtype=0"
+            self._bridge = TalkBridge(url, data[CONF_LOCAL_USER], data[CONF_LOCAL_PASSWORD])
+        return await self._bridge.async_url()
 
     def codec(self, sub_stream: bool = False) -> str | None:
         return self.control.codecs.get("sub" if sub_stream else "main")
