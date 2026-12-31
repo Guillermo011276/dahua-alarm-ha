@@ -7,6 +7,7 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 - **Sale lo que solo servía para actualizar desde versiones que nunca se publicaron:** `local/migrate.py` (número de zona a número de serie), `async_migrate_entry` (intervalo de 30 a 60 s), la separación de la cámara que mezclaba DoLynk y local, la corrección de porteros cargados como central y los borrados de entidades reemplazadas (señal repetida, micrófono, entrada cableada, temperatura del botón de pánico). `MINOR_VERSION` sigue en 2: las entradas actuales no cambian.
 - **Límite:** una instalación anterior a la 0.54.1 tiene que pasar primero por la 0.59.0b1.
 - **Falla corregida, `local/coordinator.py`:** al emparejar o dar de baja un accesorio en los primeros 5 minutos después de prender la máquina, no se adelantaba la relectura de las tablas y el cambio podía demorar hasta 5 minutos. `time.monotonic()` cuenta desde el arranque de la máquina y se comparaba contra 0; ahora se parte de `-inf`.
+- `manifest.json` suma las categorías (alarmas, cámaras y porteros) que pide el Marketplace.
 - Comparativa del README revisada. Los ejemplos de IP usan `192.168.1.x`.
 - 311 pruebas: se sacan las de migración y se suma la de la máquina recién prendida.
 

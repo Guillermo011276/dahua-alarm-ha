@@ -10,6 +10,11 @@
     "network",
     "stream"
   ],
+  "categories": [
+    "security_safety.alarm_systems",
+    "security_safety.cameras",
+    "security_safety.doorbells_intercoms"
+  ],
   "codeowners": [
     "@Guillermo011276"
   ],
