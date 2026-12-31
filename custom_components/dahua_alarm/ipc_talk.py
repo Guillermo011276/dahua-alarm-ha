@@ -88,6 +88,7 @@ class _Camera:
         self._pending = False  # hay un canal nuevo que espera el PLAY
         self._rtp = [secrets.randbelow(1 << 15), secrets.randbelow(1 << 31), secrets.randbits(32)]
         self._source: tuple[Any, int, float] | None = None
+        self._loud = self._count = 0  # solo para el registro de depuración
         self.sdp = b""
         self.tracks: list[_Track] = []
         self.closed = asyncio.Event()
@@ -251,6 +252,12 @@ class _Camera:
         self._source = source, stamp, now
         self._rtp[0] = (self._rtp[0] + 1) & 0xFFFF
         self._rtp[1] &= 0xFFFFFFFF
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            self._loud = max(self._loud, max((byte ^ 0x55) & 0x7F for byte in packet[12:]))
+            self._count += 1
+            if self._count % 25 == 0:
+                _LOGGER.debug("Voz: %s paquetes, volumen %s de 127", self._count, self._loud)
+                self._loud = 0
         data = packet[:2] + struct.pack(">HII", *self._rtp) + packet[12:]
         self._writer.write(struct.pack(">cBH", b"$", track.channel, len(data)) + data)
 
@@ -342,6 +349,7 @@ class TalkBridge:
                 await camera.async_close()
                 raise
             self._camera = camera
+            _LOGGER.debug("Puente conectado a la cámara, voz disponible: %s", any(t.voice for t in camera.tracks))
             task = asyncio.create_task(self._async_watch(camera))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
@@ -366,6 +374,7 @@ class TalkBridge:
         if task is not None:
             self._tasks.add(task)
         self._clients.add(client)
+        _LOGGER.debug("Entra un cliente al puente (%s)", len(self._clients))
         try:
             while await self._async_serve(client, reader):
                 await writer.drain()
@@ -375,6 +384,7 @@ class TalkBridge:
             _LOGGER.debug("Puente de voz: %s", err or type(err).__name__)
         finally:
             self._clients.discard(client)
+            _LOGGER.debug("Sale un cliente del puente: quedan %s", len(self._clients))
             writer.close()
             if task is not None:
                 self._tasks.discard(task)
