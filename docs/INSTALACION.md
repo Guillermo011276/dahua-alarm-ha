@@ -57,7 +57,7 @@ Qué hace cada equipo y cada conexión: ver `docs/MANUAL-ES.md`. In English: `do
 |---|---|
 | "DoLynk rechazó las credenciales" | AccessKey y SecretAccessKey copiados completos, sin espacios. Que el producto esté aprobado y tenga Open Application. |
 | El equipo rechazó el usuario o la clave (red local) | Que sean los del equipo, no los de DMSS. Después de varios intentos fallidos el equipo bloquea el usuario unos minutos. |
-| No se pudo conectar con el equipo (red local) | La IP y que Home Assistant llegue a la red del equipo. Las centrales, los porteros y los monitores usan el puerto 5000; las cámaras y los grabadores, el 37777. El video usa el 554. |
+| No se pudo conectar con el equipo (red local) | La IP y que Home Assistant llegue a la red del equipo. Las centrales, los porteros y los monitores usan el puerto 5000 (el 80 en centrales como la ARC3000H); las cámaras y los grabadores, el 37777 (el 80 en los grabadores viejos). El video usa el 554 y los switches, el 80. |
 | "No se pudo conectar con DoLynk" | Internet de Home Assistant y la región elegida. |
 | La integración no aparece en la lista | Que la carpeta esté en `custom_components/dahua_alarm/` y que se haya reiniciado HA. |
 

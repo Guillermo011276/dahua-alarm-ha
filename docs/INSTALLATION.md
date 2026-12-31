@@ -57,7 +57,7 @@ What each device and connection does: see `docs/MANUAL-EN.md`.
 |---|---|
 | "DoLynk rejected the credentials" | AccessKey and SecretAccessKey copied in full, without spaces. The product is approved and has Open Application. |
 | "The device rejected the user or password" | They must be the device's own, not the DMSS ones. After several failed attempts the device locks the user for a few minutes. |
-| "Could not connect to the device at that address and port" | The IP address, and that Home Assistant can reach the device's network. Hubs, door phones and indoor monitors use port 5000; cameras and recorders use 37777. Video uses 554. |
+| "Could not connect to the device at that address and port" | The IP address, and that Home Assistant can reach the device's network. Hubs, door phones and indoor monitors use port 5000 (80 on hubs such as the ARC3000H); cameras and recorders use 37777 (80 on old recorders). Video uses 554 and switches use 80. |
 | "Could not connect to DoLynk" | Home Assistant's internet access and the chosen region. |
 | The integration is not in the list | The folder is in `custom_components/dahua_alarm/` and Home Assistant was restarted. |
 

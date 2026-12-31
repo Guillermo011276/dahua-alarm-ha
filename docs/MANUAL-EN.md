@@ -2,7 +2,7 @@
 
 # Manual · Dahua All-in-One for Home Assistant
 
-Unofficial integration for Dahua equipment: AirShield alarm hubs, cameras, door phones, indoor monitors, recorders and managed switches. It connects **directly on the local network** (recommended) or through the DoLynk cloud. It is not a Dahua product and Dahua does not support it. Version 0.59.0b2 (public beta): do not rely on it as the only way to control your alarm and, after arming or disarming, check that every area changed.
+Unofficial integration for Dahua equipment: AirShield alarm hubs, cameras, door phones, indoor monitors, recorders and managed switches. It connects **directly on the local network** (recommended) or through the DoLynk cloud. It is not a Dahua product and Dahua does not support it. Version 0.59.0: do not rely on it as the only way to control your alarm and, after arming or disarming, check that every area changed.
 
 ## 1. Which connection to choose
 
@@ -45,17 +45,17 @@ Each connection is a separate entry and both can be used at the same time.
 ### 2.2 Cameras
 A Dahua camera can also be added, as a separate entry (local network or DoLynk). Tested with the **DH-H3A** (photo, pan and tilt, saved positions, detections and settings) and, on the local network, with the wired **DH-IPC-HDW1439VP-A-IL**, **DH-IPC-HDW1239T1P-LED-S5** and **DH-IPC-HFW1239S1P-A-LED-S5** (detections, settings, image, day/night and its white, infrared or smart lighting) and the Wi-Fi **DH-P3F-PV** and, reading only, **DH-P3D-3F-PV** (two lenses: each one has its own video and photo). Only what the camera itself reports is offered: a camera without a siren or lights does not show them. Live video needs the local connection.
 
-**White light:** turning it on switches the camera to white lighting; turning it off puts back the lighting it had before.
+**White light:** turning it on switches the camera to white lighting; turning it off from Home Assistant puts back the lighting it had before. If it was turned on from somewhere else (for example, DMSS), Home Assistant only turns it off and leaves the rest as it is.
 
 **Sound (local network):** microphone volume, microphone noise filter and, on cameras with a speaker, speaker volume. Cameras that declare having no microphone do not show these controls.
 
 Use a user that can change the configuration (for example, the camera admin): with a view-only user you see the video and the detections, but the settings are rejected.
 
-**Door phone** (tested with the **DHI-VTO2211G-WP**): live video, doorbell, call status (ringing, answered, missed), *Open door*, *End call*, speaker and microphone volume, call sound, image and day/night. *Open door* works the relay of the door phone. Also its door settings: door sensor, alarm for a door left open (and after how many seconds), forced door, duress opening, and how long the door stays unlocked.
+**PTZ domes with optical zoom** (tested with the **DH-SD49225DB-HNY**, 25x): zoom as a number and with buttons, focus, diagonal moves (disabled by default), movement speed, starting and stopping scans, patterns and tours, where the camera is pointing, and whether it returns to its task when idle. The action `dahua_alarm.ptz_goto` points it to an exact angle and zoom, for automations. Moving the camera stops its patrol: if *Return to its task when idle* is on, it resumes on its own after the time set in the camera. Not available through a recorder: add the camera directly.
+
+**Door phone** (tested with the **DHI-VTO2211G-WP**): live video, doorbell, call status (ringing, answered, missed), *Open door*, *End call*, speaker and microphone volume, call sound, image and day/night. *Open door* works the relay of the door phone. Also its door settings: door sensor, alarm for a door left open (and after how many seconds), forced door, duress opening, and how long the door stays unlocked. Its events do not include the code or card used to open the door, and the diagnostics file hides them.
 
 **Indoor monitor** (tested with the **VTH5221D-S2**): do not disturb, ring, call and alarm volume, and screen brightness, timeout and always-on.
-
-- **PTZ domes with optical zoom** (tested with the **DH-SD49225DB-HNY**, 25x): zoom as a number and with buttons, focus, diagonal moves (disabled by default), movement speed, starting and stopping scans, patterns and tours, where the camera is pointing, and whether it returns to its task when idle. The action `dahua_alarm.ptz_goto` points it to an exact angle and zoom, for automations. Moving the camera stops its patrol: if *Return to its task when idle* is on, it resumes on its own after the time set in the camera. Not available through a recorder: add the camera directly.
 
 **Recorder** (tested with the **DHI-NVR2108HS-I2** and, reading only, the **DHI-NVR4232-4KS2/L** with 28 cameras, the **DH-XVR5108HS-I3** with analog and network cameras, the **DH-XVR1B04H-I** without cameras and, among old recorders, the **DVR5104HE**): disk state, size and usage, processor and memory, how many cameras are connected and recording, and since when there are recordings. Its alerts (no disk, disk failure, low space, network down, IP conflict, failed logins) can be turned on or off, each with its buzzer, and the days to keep and overwriting can be changed. So can the **scheduled restart** (never, every day or one day of the week, and at what hour; it does not record while restarting) and whether added cameras are switched to H.265 (it uses less disk, but not every browser plays it). On an XVR, the buttons that move analog cameras are created disabled: the recorder offers them for every camera, even those that do not move.
 - **Large recorders:** channels, video and status appear in a few seconds. The settings of each camera are read afterwards, little by little, so as not to load the recorder: the first time, with 28 cameras, it took about 5 minutes. They are then saved. A setting changed outside Home Assistant can take a while to show up: the slower the recorder, the longer (over 20 minutes with that one).
@@ -104,7 +104,7 @@ The entry is named "Dahua Alarm (Local) · <model> <serial number>" and its enti
 | Problem | What to check |
 |---|---|
 | The device rejected the user or password | Use the hub's own credentials. After several failed attempts the hub locks the user for a few minutes. |
-| Could not connect | The IP, the port, and that Home Assistant can reach the hub's network (firewall, VLAN). |
+| Could not connect | The IP, the port (5000; 80 on hubs such as the ARC3000H), and that Home Assistant can reach the hub's network (firewall, VLAN). |
 
 ## 5. Connect through DoLynk
 

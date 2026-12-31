@@ -6,7 +6,7 @@
 
 Home Assistant integration for Dahua equipment: AirShield alarm hubs (tested with the ARC3000H and ARC3800H), cameras, door phones, indoor monitors, recorders and managed switches (tested with the DH-CS4010-8ET-110). It connects **directly on the local network** (recommended, see [Local connection](#local-connection-recommended)) or through the DoLynk Open IoT cloud API. Neither mode needs Home Assistant to be exposed to the internet.
 
-> **Status:** public beta (0.59.0b2). Do not rely on it as the only way to control your alarm: keep DMSS, the keypad or the key fob at hand and, after arming or disarming, check that every area changed. **Tested only with the hubs listed in [Tested hardware](#tested-hardware).** Other Dahua hubs and accessories may work but are untested.
+> **Status:** version 0.59.0. Do not rely on it as the only way to control your alarm: keep DMSS, the keypad or the key fob at hand and, after arming or disarming, check that every area changed. **Tested only with the hubs listed in [Tested hardware](#tested-hardware).** Other Dahua hubs and accessories may work but are untested.
 >
 > This is an independent project. It is not affiliated with, endorsed by, or supported by Dahua Technology.
 >
@@ -65,7 +65,7 @@ Common to both connections unless noted.
 - **Accessories:** door, alarm (or motion/smoke/water… by type), battery, temperature, tamper, online, signal, bypass mode, events.
 - **Wired input of door detectors:** its own child device with a binary sensor and its settings (wiring NC/NO/pulse, input type, alarm type, keyswitch and pulse options).
 - **Accessory settings from Home Assistant** (same options as DMSS): door detector, door detector Plus (contact, shock and tilt sensors), PIR (with sensitivity), PIR camera (photo resolution, photos per alarm, trigger interval…), key fob (SOS, operation mode, control permissions), LCD keypad (backlight, buzzer, arming beeps, arm without code, card reader, lock after wrong codes, Fire/Emergency/Medical buttons and their siren, control permissions) outdoor siren (LEDs, volume, alarm duration, external power check), intercom siren and panic button (operation mode, alarm type, LED brightness, accidental press prevention). An option is only created if the accessory reports it. The hub does not accept changes while an area is armed. Every change is confirmed by reading it back; through DoLynk they are sent one at a time per hub and resent once if the hub dropped them.
-- **PIR camera photos:** *Take photo* button and a *Last photo* image, also refreshed when the camera triggers. Every photo is saved in the Home Assistant media folder (`media/dahua_alarm/<camera>/`): `ultima.jpg`, shown again after a restart, plus a dated copy (the last 50 are kept).
+- **PIR camera photos:** *Take snapshot* button and a *Last snapshot* image, also refreshed when the camera triggers. Every photo is saved in the Home Assistant media folder (`media/dahua_alarm/<camera>/`): `ultima.jpg`, shown again after a restart, plus a dated copy (the last 50 are kept).
 - **New firmware notice (local connections):** every 3 months the integration checks the Dahua website for each device and shows a notice when there is a newer version. It never installs anything. See [New firmware notice](#new-firmware-notice).
 - **Main device first:** the accessories, channels and ports are shown under their hub, recorder or switch. The model, serial number and firmware of each accessory are in its **Model** sensor.
 - **Diagnostics:** every device can download the raw data it reports (Download diagnostics), on both connections. Passwords, keys, serial numbers and IP addresses are hidden. Useful to report a new model.
@@ -73,7 +73,7 @@ Common to both connections unless noted.
 - **Translations:** English and Spanish.
 
 ## Local connection (recommended)
-The integration talks to the hub **directly on the local network** (DHIP protocol, TCP port 5000), without DoLynk or internet. *Add integration* → **Dahua All-in-One** → **Search the network** or **By IP address**, then enter the hub's own user and password (the hub admin, not the DMSS or DoLynk account). Local entries are named "Dahua Alarm (Local) · <model> <serial>" and their entities carry "(Local)" in the name; cloud and local entries can run side by side.
+The integration talks to the hub **directly on the local network** (TCP port 5000, or port 80 on hubs such as the ARC3000H), without DoLynk or internet. *Add integration* → **Dahua All-in-One** → **Search the network** or **By IP address**, then enter the hub's own user and password (the hub admin, not the DMSS or DoLynk account). Local entries are named "Dahua Alarm (Local) · <model> <serial>" and their entities carry "(Local)" in the name; cloud and local entries can run side by side.
 
 What works locally (tested on DHI-ARC3000H-FW2 and DHI-ARC3800H-FW2, except where noted):
 - **Live state, about 4 reads per second:** doors, alarm, tamper, online, battery, signal, temperature, bypass mode and the wired input of door detectors; one alarm panel per area. Each hub message triggers an immediate re-read. In tests a door change reached Home Assistant about 6 seconds before the cloud.
@@ -87,7 +87,7 @@ What works locally (tested on DHI-ARC3000H-FW2 and DHI-ARC3800H-FW2, except wher
 
 **Triggered while disarmed:** a panic button, an SOS or a 24-hour zone sets the area panel to *Triggered* even if it is disarmed. It goes back when someone disarms or after 3 minutes.
 
-**Restart during an alarm:** if Home Assistant restarts while an armed area is *Triggered*, the panel goes back to *Triggered* once Home Assistant has started, as long as the area is still armed in the same mode. If someone disarmed it meanwhile, it does not. Automations see the change again, so a notice may be sent twice. It only covers alarms that Home Assistant saw before restarting, not those that start while it is off nor a panic button with the area disarmed. Checked with a simulated hub, not yet with a real alarm.
+**Restart during an alarm:** if Home Assistant restarts while an armed area is *Triggered*, the panel goes back to *Triggered* once Home Assistant has started, as long as the area is still armed in the same mode. If someone disarmed it meanwhile, it does not. Automations see the change again, so a notice may be sent twice. It only covers alarms that Home Assistant saw before restarting, not those that start while it is off nor a panic button with the area disarmed.
 
 Advanced: the service `dahua_alarm.local_query` (administrators only) calls a read function of a local device and returns the raw answer (passwords and keys hidden), useful to report a new model.
 
@@ -117,18 +117,18 @@ Advanced: the service `dahua_alarm.local_query` (administrators only) calls a re
 ### Cameras
 The integration can also add a Dahua camera, as a separate entry (local network or DoLynk). Tested with the **DH-H3A** (photo, pan and tilt, saved positions, detections and settings) and, on the local network, with the wired **DH-IPC-HDW1439VP-A-IL**, **DH-IPC-HDW1239T1P-LED-S5** and **DH-IPC-HFW1239S1P-A-LED-S5** (detections, settings, image, day/night and its white, infrared or smart lighting) and the Wi-Fi **DH-P3F-PV** and, reading only, **DH-P3D-3F-PV** (two lenses: each one has its own video and photo). Only what the camera itself reports is offered: a camera without a siren or lights does not show them. Live video needs the local connection.
 
-**White light:** turning it on switches the camera to white lighting; turning it off puts back the lighting it had before.
+**White light:** turning it on switches the camera to white lighting; turning it off from Home Assistant puts back the lighting it had before. If it was turned on from somewhere else (for example, DMSS), Home Assistant only turns it off and leaves the rest as it is.
 
 **Sound (local network):** microphone volume, microphone noise filter and, on cameras with a speaker, speaker volume. Cameras that declare having no microphone do not show these controls.
 
 Use a user that can change the configuration (for example, the camera admin): with a view-only user you see the video and the detections, but the settings are rejected.
 
+**PTZ domes with optical zoom** (tested with the **DH-SD49225DB-HNY**, 25x): zoom as a number and with buttons, focus, diagonal moves (disabled by default), movement speed, starting and stopping scans, patterns and tours, where the camera is pointing, and whether it returns to its task when idle. The action `dahua_alarm.ptz_goto` points it to an exact angle and zoom, for automations. Moving the camera stops its patrol: if *Return to its task when idle* is on, it resumes on its own after the time set in the camera. Not available through a recorder: add the camera directly.
+
 ### Door phones, indoor monitors and recorders
-**Door phone** (tested with the **DHI-VTO2211G-WP**): live video, doorbell, call status (ringing, answered, missed), *Open door*, *End call*, speaker and microphone volume, call sound, image and day/night. *Open door* works the relay of the door phone. Also its door settings: door sensor, alarm for a door left open (and after how many seconds), forced door, duress opening, and how long the door stays unlocked.
+**Door phone** (tested with the **DHI-VTO2211G-WP**): live video, doorbell, call status (ringing, answered, missed), *Open door*, *End call*, speaker and microphone volume, call sound, image and day/night. *Open door* works the relay of the door phone. Also its door settings: door sensor, alarm for a door left open (and after how many seconds), forced door, duress opening, and how long the door stays unlocked. Its events do not include the code or card used to open the door, and the diagnostics file hides them.
 
 **Indoor monitor** (tested with the **VTH5221D-S2**): do not disturb, ring, call and alarm volume, and screen brightness, timeout and always-on.
-
-- **PTZ domes with optical zoom** (tested with the **DH-SD49225DB-HNY**, 25x): zoom as a number and with buttons, focus, diagonal moves (disabled by default), movement speed, starting and stopping scans, patterns and tours, where the camera is pointing, and whether it returns to its task when idle. The action `dahua_alarm.ptz_goto` points it to an exact angle and zoom, for automations. Moving the camera stops its patrol: if *Return to its task when idle* is on, it resumes on its own after the time set in the camera. Not available through a recorder: add the camera directly.
 
 **Recorder** (tested with the **DHI-NVR2108HS-I2** and, reading only, the **DHI-NVR4232-4KS2/L** with 28 cameras, the **DH-XVR5108HS-I3** with analog and network cameras, the **DH-XVR1B04H-I** without cameras and, among old recorders, a 2014-firmware **DVR5104HE**; see the manual for its user settings): disk state, size and usage, processor and memory, how many cameras are connected and recording, and since when there are recordings. Its alerts (no disk, disk failure, low space, network down, IP conflict, failed logins) can be turned on or off, each with its buzzer, and the days to keep and overwriting can be changed. So can the scheduled restart (day and hour) and whether added cameras are switched to H.265. On an XVR, the buttons that move analog cameras are created disabled: the recorder offers them for every camera, even those that do not move.
 - **Large recorders:** channels, video and status appear in a few seconds. The settings of each camera are read afterwards, little by little, so as not to load the recorder: the first time, with 28 cameras, it took about 5 minutes. They are then saved. A setting changed outside Home Assistant can take a while to show up: the slower the recorder, the longer (over 20 minutes with that one).
@@ -194,7 +194,7 @@ The panic button event is `RCEmergencyCall` through DoLynk and `AlarmLocal` on t
 
 ## Requirements
 - Home Assistant 2026.8 or newer (OS, Supervised or Container).
-- **Local connection:** the hub reachable from Home Assistant (TCP port 5000) and the hub's own user and password. Nothing else.
+- **Local connection:** the device reachable from Home Assistant and its own user and password. Nothing else. TCP ports: 5000 for hubs, door phones and indoor monitors (80 on hubs such as the ARC3000H); 37777 for cameras and recorders (80 on old recorders); 554 for video; 80 for switches.
 
 Only for DoLynk:
 - A [DoLynk Developer](https://open.dolynkcloud.com) account with an **Open IoT** product subscribed to **Open Application**, **Alarm Hub** and **Universal**.
