@@ -16,6 +16,7 @@ import hashlib
 import logging
 import re
 import secrets
+import socket
 import struct
 import sys
 import time
@@ -34,6 +35,8 @@ KEEPALIVE = 25
 RETRIES = (0.0, 0.4, 0.8, 1.2)  # recién cerrada otra conexión, tarda un poco en liberar la voz
 MAX_PENDING = 4_000_000  # bytes sin leer de un cliente trabado: se lo desconecta
 VOICE_RATE = 8000
+MAX_LATE = 0.5  # segundos de voz sin reproducir en el equipo: lo que pase de ahí se descarta
+SEND_BUFFER = 16384  # chico: con la red trabada, que la voz vieja no quede en cola
 _PCM = re.compile(r"^a=rtpmap:(\d+) L16/(8000|16000)\b(?:/1\b)?", re.M)
 _HEADER = re.compile(r"^([\w-]+) *: *(.*?)\r?$", re.M)
 
@@ -120,6 +123,8 @@ class _Camera:
         self._pending = False  # hay un canal nuevo que espera el PLAY
         self._rtp = [secrets.randbelow(1 << 15), secrets.randbelow(1 << 31), secrets.randbits(32)]
         self._source: tuple[Any, int, float] | None = None
+        self._queued = 0.0  # hasta cuándo tiene voz para reproducir el equipo
+        self._skipped = 0
         self._last = 0  # última muestra, para unir un paquete con el siguiente
         self._loud = self._count = 0  # solo para el registro de depuración
         self.sdp = b""
@@ -140,6 +145,8 @@ class _Camera:
         reader, self._writer = await asyncio.wait_for(
             asyncio.open_connection(parts.hostname, parts.port or 554), TIMEOUT
         )
+        if (sock := self._writer.get_extra_info("socket")) is not None:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, SEND_BUFFER)
         self._tasks = [asyncio.create_task(self._async_listen(reader))]
         self._auth, self._session = None, ""
         try:
@@ -276,6 +283,15 @@ class _Camera:
             return
         stamp = struct.unpack(">I", packet[4:8])[0]
         now = time.monotonic()
+        # Tras una pausa la voz llega toda junta, y el equipo la reproduce entera y tarde:
+        # se saltea lo atrasado, para no arrastrar la demora el resto de la charla.
+        self._queued = max(self._queued, now)
+        if self._queued - now > MAX_LATE or self._writer.transport.get_write_buffer_size():
+            self._skipped += 1
+            if self._source is not None and self._source[0] is source:
+                self._source = source, stamp, now
+            return
+        self._queued += (len(packet) - 12) / VOICE_RATE
         times = track.pcm[1] // VOICE_RATE if track.pcm else 1
         if self._source is not None and self._source[0] is source:
             self._rtp[1] += ((stamp - self._source[1]) & 0xFFFFFFFF) * times
@@ -291,7 +307,7 @@ class _Camera:
             self._loud = max(self._loud, max((byte ^ 0x55) & 0x7F for byte in packet[12:]))
             self._count += 1
             if self._count % 25 == 0:
-                _LOGGER.debug("Voz: %s paquetes, volumen %s de 127", self._count, self._loud)
+                _LOGGER.debug("Voz: %s paquetes, %s salteados, volumen %s de 127", self._count, self._skipped, self._loud)
                 self._loud = 0
         head, voice = packet[:2], packet[12:]
         if track.pcm:
