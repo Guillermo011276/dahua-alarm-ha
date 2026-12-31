@@ -350,6 +350,7 @@ class TalkBridge:
                 raise
             self._camera = camera
             _LOGGER.debug("Puente conectado a la cámara, voz disponible: %s", any(t.voice for t in camera.tracks))
+            _LOGGER.debug("Ofrece: %s", re.findall(r"^(?:m=|a=rtpmap:|a=fmtp:|a=control:|a=\w+only)\S*(?: [\w/ ]+)?", camera.sdp.decode(errors="replace"), re.M))
             task = asyncio.create_task(self._async_watch(camera))
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
@@ -437,6 +438,7 @@ class TalkBridge:
             channel = int(wanted[1])
             if track.voice:
                 client.voice[channel] = track
+                _LOGGER.debug("Un cliente pidió hablar: canal %s", channel)
             else:
                 client.channels |= {track.channel: channel, track.channel + 1: channel + 1}
             client.answer(sequence, extra=f"Transport: RTP/AVP/TCP;unicast;{wanted[0]}\r\n{session}")
