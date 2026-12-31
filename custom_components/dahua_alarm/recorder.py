@@ -118,7 +118,7 @@ class RecorderControl(CameraControl):
         **{f"alert{key}": (table, *_field("Enable")) for key, table in _ALERTS.items()},
         **{f"beep{key}": (table, *_field("EventHandler", "BeepEnable")) for key, table in _ALERTS.items()},
         "overwrite": ("StorageGroup", *_field(0, "OverWrite")),
-        # Al agregar una cámara, el grabador se la pasa sola a H.265.
+        # El grabador pasa solo sus cámaras a H.265, aunque en ellas se elija H.264.
         "autoH265": ("SyncLocalityConfig", *_field("H265Enable")),
     }
     number_fields = {

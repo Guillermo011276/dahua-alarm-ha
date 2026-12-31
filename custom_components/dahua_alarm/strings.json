@@ -903,7 +903,7 @@
         "name": "Overwrite old recordings"
       },
       "nvr_auto_h265": {
-        "name": "Switch added cameras to H.265"
+        "name": "Switch cameras to H.265"
       },
       "door_open_alarm": {
         "name": "Alarm: door left open"
