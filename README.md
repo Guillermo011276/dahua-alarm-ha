@@ -87,7 +87,7 @@ What works locally (tested on DHI-ARC3000H-FW2 and DHI-ARC3800H-FW2, except wher
 
 **Triggered while disarmed:** a panic button, an SOS or a 24-hour zone sets the area panel to *Triggered* even if it is disarmed. It goes back when someone disarms or after 3 minutes.
 
-**Restart during an alarm:** if Home Assistant restarts while an armed area is *Triggered*, the panel goes back to *Triggered* once Home Assistant has started, as long as the area is still armed in the same mode. If someone disarmed it meanwhile, it does not. Automations see the change again, so a notice may be sent twice. It only covers alarms that Home Assistant saw before restarting, not those that start while it is off nor a panic button with the area disarmed.
+**Restart during an alarm:** if Home Assistant restarts while an armed area is *Triggered*, the panel goes back to *Triggered* once Home Assistant has started, as long as the area is still armed in the same mode. If someone disarmed it meanwhile, it does not. Automations see the change again, so a notice may be sent twice. It only covers alarms that Home Assistant saw before restarting, not those that start while it is off nor a panic button with the area disarmed. Tested with a real alarm on an ARC3800H.
 
 Advanced: the service `dahua_alarm.local_query` (administrators only) calls a read function of a local device and returns the raw answer (passwords and keys hidden), useful to report a new model.
 

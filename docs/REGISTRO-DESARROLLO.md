@@ -6,6 +6,7 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 
 - Mismo código que la 0.59.0b2; cambia el número de versión.
 - **Documentación:** sin el aviso de beta (queda el de no depender solo de la integración). Al día con la 0.59.0b2: la luz blanca repone la iluminación anterior solo si la prendió Home Assistant, y los eventos del portero no traen el código ni la tarjeta. Puertos de cada tipo de equipo, incluido el 80 de la ARC3000H, los grabadores viejos y los switches. Los domos pasan al apartado de cámaras y los botones de foto llevan su nombre real.
+- **"Disparada" después de un reinicio (0.49.0):** probado con un disparo real en una ARC3800H. El README ahora lo dice, igual que los manuales.
 - `tools/instalar_en_ha.sh`: el mensaje final usa los nombres actuales del menú.
 
 ## 30/12/2026 · Versión 0.59.0b2: sin código de versiones viejas
