@@ -242,13 +242,11 @@ class _Camera:
             return
         stamp = struct.unpack(">I", packet[4:8])[0]
         now = time.monotonic()
-        if self._source is None:
-            self._source = source, stamp, now
-        elif self._source[0] is not source:
-            self._rtp[1] += int((now - self._source[2]) * VOICE_RATE)
-        else:
+        if self._source is not None and self._source[0] is source:
             self._rtp[1] += (stamp - self._source[1]) & 0xFFFFFFFF
-        if self._source is None or self._source[0] is not source:
+        else:
+            if self._source is not None:
+                self._rtp[1] += int((now - self._source[2]) * VOICE_RATE)
             _LOGGER.debug("Empieza la voz: canal %s, %s bytes, encabezado %s", track.channel, len(packet), packet[:2].hex())
         self._source = source, stamp, now
         self._rtp[0] = (self._rtp[0] + 1) & 0xFFFF
