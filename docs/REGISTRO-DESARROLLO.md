@@ -2,6 +2,16 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 31/12/2026 · Versión 0.60.0b1: audio en los dos sentidos
+
+- **Hablar por la cámara** desde el video en vivo, con el botón de Home Assistant (2026.11 o posterior, opción del Laboratorio). Se ofrece en cámaras directas que declaran `AudioOutputChannels`, con el video principal en H.264. La voz va en G.711A a 8 kHz.
+- **Formato del video principal** (`cam_video_format`, tabla `Encode`): H.264 o H.265, en todas las filas de `MainFormat`. Solo en cámaras directas.
+- **Medido en la DH-H3A y la DH-P3F-PV:** aceptan una sola conexión RTSP que pida el canal de voz (`Require: www.onvif.org/ver20/backchannel`); a otra con el mismo pedido no le entregan la descripción. go2rtc abre una segunda si el video ya está andando, falla y la voz se pierde. Con `&proto=Onvif` en la dirección, la DH-P3F-PV rechaza el usuario: se usa la común.
+- **`ipc_talk.py` (nuevo):** puente RTSP en `127.0.0.1`, con dirección al azar, que mantiene una sola conexión con la cámara y reparte video, audio y voz. Se abre con el primero que mira y libera la cámara con el último. La voz sale con numeración propia, para que puedan hablar uno y después otro.
+- **El canal de voz se pide antes del primer PLAY.** Sumado con el video andando, la cámara contesta 200 y no reproduce nada.
+- Si otro equipo tiene tomada la voz, el video se ve igual, sin poder hablar. HLS, grabaciones y un go2rtc en otro equipo siguen con la dirección directa.
+- 337 pruebas: 11 nuevas.
+
 ## 30/12/2026 · Versión 0.59.0b2: sin código de versiones viejas
 
 - **Sale lo que solo servía para actualizar desde versiones que nunca se publicaron:** `local/migrate.py` (número de zona a número de serie), `async_migrate_entry` (intervalo de 30 a 60 s), la separación de la cámara que mezclaba DoLynk y local, la corrección de porteros cargados como central y los borrados de entidades reemplazadas (señal repetida, micrófono, entrada cableada, temperatura del botón de pánico). `MINOR_VERSION` sigue en 2: las entradas actuales no cambian.

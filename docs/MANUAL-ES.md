@@ -2,7 +2,7 @@
 
 # Manual · Dahua All-in-One para Home Assistant
 
-Integración no oficial para equipos Dahua: centrales de alarma AirShield, cámaras, porteros, monitores, grabadores y switches administrables. Se conecta **directo por la red local** (recomendado) o a través de la nube de DoLynk. No es un producto de Dahua ni tiene su soporte. Versión 0.59.0b2 (beta pública): no dependas solo de ella para manejar tu alarma y, después de armar o desarmar, revisá que hayan cambiado todas las áreas.
+Integración no oficial para equipos Dahua: centrales de alarma AirShield, cámaras, porteros, monitores, grabadores y switches administrables. Se conecta **directo por la red local** (recomendado) o a través de la nube de DoLynk. No es un producto de Dahua ni tiene su soporte. Versión 0.60.0b1 (beta pública): no dependas solo de ella para manejar tu alarma y, después de armar o desarmar, revisá que hayan cambiado todas las áreas.
 
 ## 1. Qué conexión elegir
 
@@ -72,7 +72,12 @@ Usá un usuario que pueda cambiar la configuración (por ejemplo, el admin de la
 
 No informan el disco, el procesador ni qué canales tienen cámara. El movimiento avisa cuando empieza y no cuando termina: el sensor se apaga a los 15 segundos.
 
-El audio en los dos sentidos no está disponible desde Home Assistant.
+**Audio en los dos sentidos** (probado con la **DH-H3A** y la **DH-P3F-PV**, agregadas directo por la red local): abrí el video en vivo de la cámara y tocá **Comenzar a hablar**. Tarda poco más de un segundo en escucharse. Hace falta:
+- Home Assistant 2026.11 o posterior, con la opción de audio en los dos sentidos prendida en *Ajustes → Sistema → Laboratorio*, y su propio servidor de video (go2rtc).
+- La página abierta por HTTPS (o en el mismo equipo, como `localhost`): si no, el navegador no da acceso al micrófono.
+- El **Formato del video principal** de la cámara en **H.264**. Se cambia desde Home Assistant. En H.265 el botón no aparece.
+
+Solo una aplicación por vez puede hablar por la cámara. No está disponible en porteros, canales de un grabador ni en la sirena con intercomunicador de la central.
 
 ### 2.3 Switches administrables
 **Añadir integración → Dahua All-in-One → Por dirección IP** (o **Buscar en la red**), con la clave de su página web (usuario `admin`). Probado con el **DH-CS4010-8ET-110**; otros modelos pueden andar, pero no se probaron.

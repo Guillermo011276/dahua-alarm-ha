@@ -6,7 +6,7 @@
 
 Home Assistant integration for Dahua equipment: AirShield alarm hubs (tested with the ARC3000H and ARC3800H), cameras, door phones, indoor monitors, recorders and managed switches (tested with the DH-CS4010-8ET-110). It connects **directly on the local network** (recommended, see [Local connection](#local-connection-recommended)) or through the DoLynk Open IoT cloud API. Neither mode needs Home Assistant to be exposed to the internet.
 
-> **Status:** public beta (0.59.0b2). Do not rely on it as the only way to control your alarm: keep DMSS, the keypad or the key fob at hand and, after arming or disarming, check that every area changed. **Tested only with the hubs listed in [Tested hardware](#tested-hardware).** Other Dahua hubs and accessories may work but are untested.
+> **Status:** public beta (0.60.0b1). Do not rely on it as the only way to control your alarm: keep DMSS, the keypad or the key fob at hand and, after arming or disarming, check that every area changed. **Tested only with the hubs listed in [Tested hardware](#tested-hardware).** Other Dahua hubs and accessories may work but are untested.
 >
 > This is an independent project. It is not affiliated with, endorsed by, or supported by Dahua Technology.
 >
@@ -37,7 +37,7 @@ Home Assistant integration for Dahua equipment: AirShield alarm hubs (tested wit
 | Adding devices | Usually one at a time | ✅ Several at once |
 | New firmware | At most, what the device itself reports | ✅ Checked on the Dahua website, device by device |
 
-*Based on the public integrations we reviewed in December 2026; they may have changed since. Not included here yet: two-way audio, licence plates and face recognition.*
+*Based on the public integrations we reviewed in December 2026; they may have changed since. Not included here yet: licence plates and face recognition.*
 
 ## Which connection to use
 | | Local network (recommended) | DoLynk (cloud) |
@@ -137,7 +137,12 @@ Use a user that can change the configuration (for example, the camera admin): wi
 - **Channel name:** it can be changed from Home Assistant and is saved in the recorder. Channels are shown under the recorder.
 - **Recordings:** *Media* → **Dahua** → camera → day → video, with the reason (motion, person…) when the recorder reports it. H.265 recordings only play in browsers that support that format. Home Assistant's player may skip the first few seconds.
 
-Two-way audio is not available from Home Assistant.
+**Two-way audio** (tested with the **DH-H3A** and the **DH-P3F-PV**, added directly on the local network): open the camera's live video and press *Start talking*. It takes a bit over a second to be heard. It needs:
+- Home Assistant 2026.11 or later, with the two-way audio option turned on in *Settings → System → Labs*, and its built-in video server (go2rtc).
+- The page open over HTTPS (or on the same computer, as `localhost`): browsers do not give access to the microphone otherwise.
+- The camera's **Main video format** set to **H.264**. It can be changed from Home Assistant. In H.265 the button does not appear.
+
+Only one app at a time can talk through the camera. It is not available on door phones, recorder channels or the hub's intercom siren.
 
 ### Finding devices
 - **Automatic:** when Home Assistant starts, the integration searches the network for new Dahua devices and offers them under *Discovered*. A device that connects later is offered when Home Assistant sees it (by its MAC address, or through a router integration such as UniFi). Only devices this integration can handle are offered: alarm hubs, cameras, door phones, indoor monitors, recorders and managed switches, but not devices already added to another integration.
