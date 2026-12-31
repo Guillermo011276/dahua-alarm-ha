@@ -36,6 +36,8 @@ RETRIES = (0.0, 0.4, 0.8, 1.2)  # recién cerrada otra conexión, tarda un poco 
 MAX_PENDING = 4_000_000  # bytes sin leer de un cliente trabado: se lo desconecta
 VOICE_RATE = 8000
 MAX_LATE = 0.5  # segundos de voz sin reproducir en el equipo: lo que pase de ahí se descarta
+SPARE = 0.15  # si en los últimos STEADY paquetes siempre sobró más que esto, se saltea uno
+STEADY = 16  # unos 2 segundos
 SEND_BUFFER = 16384  # chico: con la red trabada, que la voz vieja no quede en cola
 _PCM = re.compile(r"^a=rtpmap:(\d+) L16/(8000|16000)\b(?:/1\b)?", re.M)
 _HEADER = re.compile(r"^([\w-]+) *: *(.*?)\r?$", re.M)
@@ -124,6 +126,7 @@ class _Camera:
         self._rtp = [secrets.randbelow(1 << 15), secrets.randbelow(1 << 31), secrets.randbits(32)]
         self._source: tuple[Any, int, float] | None = None
         self._queued = 0.0  # hasta cuándo tiene voz para reproducir el equipo
+        self._spare: list[float] = []  # voz que le quedaba al llegar cada paquete
         self._skipped = 0
         self._last = 0  # última muestra, para unir un paquete con el siguiente
         self._loud = self._count = 0  # solo para el registro de depuración
@@ -286,8 +289,12 @@ class _Camera:
         # Tras una pausa la voz llega toda junta, y el equipo la reproduce entera y tarde:
         # se saltea lo atrasado, para no arrastrar la demora el resto de la charla.
         self._queued = max(self._queued, now)
-        if self._queued - now > MAX_LATE or self._writer.transport.get_write_buffer_size():
+        spare = self._queued - now
+        self._spare = [*self._spare[1 - STEADY:], spare]
+        steady = len(self._spare) == STEADY and min(self._spare) > SPARE  # demora de más, que ya no baja sola
+        if spare > MAX_LATE or steady or self._writer.transport.get_write_buffer_size():
             self._skipped += 1
+            self._spare = []
             if self._source is not None and self._source[0] is source:
                 self._source = source, stamp, now
             return
@@ -307,7 +314,10 @@ class _Camera:
             self._loud = max(self._loud, max((byte ^ 0x55) & 0x7F for byte in packet[12:]))
             self._count += 1
             if self._count % 25 == 0:
-                _LOGGER.debug("Voz: %s paquetes, %s salteados, volumen %s de 127", self._count, self._skipped, self._loud)
+                _LOGGER.debug(
+                    "Voz: %s paquetes, %s salteados, %.2f s en cola, volumen %s de 127",
+                    self._count, self._skipped, spare, self._loud,
+                )
                 self._loud = 0
         head, voice = packet[:2], packet[12:]
         if track.pcm:
