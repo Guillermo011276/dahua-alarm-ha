@@ -69,7 +69,7 @@ Usá un usuario que pueda cambiar la configuración (por ejemplo, el admin de la
 - **Cada canal es un dispositivo** ("Canal 5 · Garage"): conectada, grabando, modo de grabación (automática, siempre, apagada), video en vivo y los ajustes que el grabador da para esa cámara. Si la misma cámara ya está agregada directa, solo quedan activos los tres primeros; los demás se pueden habilitar en Home Assistant.
 - **Reglas inteligentes** (cruce de línea, intrusión…) dibujadas en el grabador: cada una tiene su interruptor y su propio sensor, con el nombre de la regla, para automatizar cada cruce por separado. Se dibujan en la página web o en la pantalla del grabador. Si cambiás el nombre de una regla en el grabador, Home Assistant lo toma solo. La regla de fábrica "Pantalla completa" viene deshabilitada mientras esté apagada en el grabador.
 - **Nombre del canal:** se cambia desde Home Assistant y queda guardado en el grabador. Los canales aparecen debajo del grabador.
-- **Grabaciones:** **Medios → Dahua → cámara → día → video**, con el motivo (movimiento, persona…) cuando el grabador lo informa. Las grabaciones en H.265 solo se ven en navegadores que admiten ese formato. El reproductor de Home Assistant puede saltear los primeros segundos: para ver un momento exacto, usá la página o la app del grabador.
+- **Grabaciones:** **Medios → Dahua → cámara → día → video**, con el motivo (movimiento, persona…) cuando el grabador lo informa. Las grabaciones en H.265 solo se ven en navegadores que admiten ese formato. El reproductor de Home Assistant puede saltear los primeros segundos: para ver un momento exacto, usá la tarjeta de las grabaciones (9.0.1).
 
 **Grabadores viejos** (probado con un DVR5104HE, firmware 3.200 de 2014): se agregan igual, por la búsqueda o por IP. Antes, en el menú del propio grabador:
 
@@ -234,6 +234,17 @@ Viene con la integración. En un panel: **Editar → Agregar tarjeta → Alarma 
 - **Si está todo desarmado y con bloqueo completo:** armá desde Home Assistant y desarmá desde DMSS, el llavero o el teclado físico.
 - **Reiniciar Home Assistant no lo borra.** Las automatizaciones no suman errores ni se bloquean.
 
+### 9.0.1 La tarjeta de las grabaciones, con la línea de tiempo
+Muestra un día entero de una cámara del grabador en una barra, como en el propio grabador: **verde** lo grabado, **amarillo** el movimiento y **azul** la inteligencia artificial (persona, vehículo, mascota, cruce de línea, intrusión). En un panel: **Editar → Agregar tarjeta → Grabaciones Dahua**, o a mano con `type: custom:dahua-timeline-card`. Opciones: `title` y `camera` (el nombre de la cámara con la que abre).
+
+- **Tocá una marca** y se ve desde unos segundos antes, de corrido. Tocando otro lugar de la barra, desde esa hora. Cada salto tarda unos segundos en abrir.
+- **Acercar:** 24 h, 6 h, 1 h o 10 min, la rueda del mouse o dos dedos. Con la barra acercada, arrastrá para moverte.
+- **⏮ y ⏭** van de un evento al otro. Tocando un tipo de aviso abajo, se oculta y se saltea: así podés recorrer solo las personas.
+- **De dónde salen las marcas:** del grabador y del historial de Home Assistant, también el de la misma cámara agregada directa. Hay grabadores que marcan solo "movimiento" aunque la cámara haya visto personas: esas marcas llegan hasta donde guarda el historial (10 días de fábrica).
+- La hora del grabador y la de Home Assistant tienen que coincidir.
+- En pausa más de 15 segundos, el video se cierra y queda el botón **Seguir**.
+- Cada usuario ve solo las cámaras que tiene permitidas.
+
 ### 9.1 El cartel "¿Activar igual?" se instala solo
 Al instalar la integración, el cartel queda funcionando. **No hay que crear ninguna automatización ni instalar otro componente**, y por eso no figura en la lista de automatizaciones.
 - **Cuándo aparece:** solo si la central rechaza un armado hecho por una persona. Si arma una automatización no pregunta: se fuerza, si esa opción está activa.
@@ -248,7 +259,7 @@ Al instalar la integración, el cartel queda funcionando. **No hay que crear nin
 
 **Para usarlo en tus automatizaciones:** cada rechazo dispara el evento `dahua_alarm_arm_rejected` (área, modo, motivos y usuario). El dato `arms_unanswered` dice si se va a activar sola. Durante esos 2 minutos, `dahua_alarm.confirm_arm` arma igual y `dahua_alarm.cancel_arm` lo descarta.
 
-El cartel y la tarjeta (9.0) es lo único que la integración agrega a las pantallas. **No crea automatizaciones:** las de `docs/examples/automations.yaml` son opcionales.
+El cartel, la ventana del portero y las tarjetas (9.0 y 9.0.1) es lo único que la integración agrega a las pantallas. **No crea automatizaciones:** las de `docs/examples/automations.yaml` son opcionales.
 
 ## 10. Quitar equipos y cortes
 - **Orden:** el equipo principal (central, grabador o switch) aparece siempre primero, y debajo lo que cuelga de él. El modelo, el número de serie y la versión de cada accesorio están en su sensor **Modelo**.
