@@ -2,6 +2,18 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 02/01/2027 · Versión 0.62.0b1: ventana del portero
+
+- **`door_prompt.py` lleva las reglas** (permisos, llamada, registro) y las guarda en `.storage`; `door_prompt.js` es la ventana y `door_panel.js` el panel, solo para administradores.
+- **Permisos:** sin elegir, avisan y abren solo los administradores; los dispositivos entran apagados. `OpenDoorButton` controla el `user_id` del contexto, así que vale para el botón, los servicios y los scripts. Sin usuario (automatizaciones) se permite.
+- **Dispositivo:** identificador al azar en el navegador. Cada página abierta tiene además su clave, atada a su conexión: dos pestañas son un dispositivo, pero atiende una sola.
+- **Atender:** la primera se queda con la llamada y el aviso se cierra en las demás. Cuando su voz ya está abierta (`connected`) se manda el corte (`hc`), que calla al monitor y a los celulares sin cortar la voz. Desde ahí el portero dice "sin llamada" y se ignora: la llamada termina con *Cortar* o al cerrarse la página. Si el audio no abre, se libera y los demás pueden atender.
+- **"Perdida" dura un instante** (`State` 6 y enseguida `HungupPhone`): `async_listen_calls` avisa cada estado. Terminada sin 6 y sin nadie de acá, se anota como atendida o cortada afuera.
+- **Si vuelven a tocar mientras alguien habla,** avisa a los demás sin cortarle.
+- **Minimizado:** Home Assistant corta la conexión a los 5 minutos y no la retoma hasta volver. En los dispositivos autorizados la página anula ese corte en su propia conexión, sin tocar el ajuste de la persona.
+- **Demora:** `jitterBufferTarget = 0` en los receptores. Queda por averiguar la causa de los huecos de audio medidos en una máquina virtual.
+- 373 pruebas: 8 nuevas, una con dos navegadores sobre la pantalla real de Home Assistant y video simulado. Falta probar la ventana con un portero real.
+
 ## 02/01/2027 · Versión 0.61.0b2: correcciones de las pruebas con equipos reales
 
 - **Probado con una ARC3800H:** armar y desarmar con el código, tres errores, bloqueo de 1 minuto y liberación al desarmar con el llavero.

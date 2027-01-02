@@ -96,11 +96,11 @@
     p { margin: 0; }
     .dim, small { color: var(--dim); font-size: 14px; }
     section > p { margin-top: 12px; }
-    small { display: block; line-height: 1.3; }
+    small { display: block; line-height: 1.3; overflow-wrap: break-word; }
     table { width: 100%; border-collapse: collapse; }
     th { font-weight: 500; font-size: 14px; color: var(--dim); line-height: 1.2; padding: 4px; }
     td { border-top: 1px solid var(--line); text-align: center; padding: 4px; }
-    th:first-child, td:first-child { text-align: start; overflow-wrap: anywhere; }
+    th:first-child, td:first-child { text-align: start; overflow-wrap: break-word; }
     label { display: grid; place-items: center; min-height: 48px; cursor: pointer; }
     input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--focus); }
     input[type="text"] { font: inherit; color: inherit; background: none; border: 1px solid transparent; border-bottom-color: var(--line);

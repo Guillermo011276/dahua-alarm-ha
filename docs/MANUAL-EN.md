@@ -81,6 +81,16 @@ Only one app at a time can talk through the camera. It is not available on recor
 
 **Talking through the door phone:** it has its own camera, called **Talk**, with the same requirements. It is separate so that watching the normal camera does not keep the door phone busy: the voice channel is open only while the *Talk* camera is open. It does not open the door or answer a call. If you change the video format of the door phone, reload the integration.
 
+**The door phone pop-up:** when someone rings, it shows over whatever is on screen, with the picture and the buttons **Answer**, **Hang up** and **Open door**. It installs itself and starts turned off everywhere. Set it up in **Door phone**, in the sidebar, which only administrators see:
+- **Users:** who gets the alert and who can open the door. At first, administrators only. ⚠️ Permission to open applies across Home Assistant, including the *Open door* button, dashboards and scripts: if someone else was already using it, allow them here. Automations can always open.
+- **Devices:** every browser or app is added to the list when it opens Home Assistant. Name it and tick **Shows the alert** where you want it. On a phone that already uses DMSS it is best left off. If the browser data is cleared, it shows up as a new one.
+- **Test on this device:** shows the pop-up without ringing the door phone.
+- **Call log:** who answered, hung up or opened from Home Assistant, and on which device. Calls taken with DMSS or the indoor monitor appear as "outside Home Assistant".
+
+*Answer* turns the microphone on, closes the alert on the other devices and silences the indoor monitor and the phones. *Hang up* ends the call everywhere. The ✕ closes the alert on that device only. Talking needs the same as the *Talk* camera, plus opening Home Assistant over https (or on the same machine); otherwise you can see and listen.
+
+**With Home Assistant minimised** you get a system notification: accept the permission the browser asks for the first time; it also needs https. It does not alert with the browser closed. If Chrome's Memory Saver is on, add your Home Assistant address to the sites that are always active.
+
 ### 2.3 Managed switches
 **Add integration → Dahua All-in-One → By IP address** (or **Search the network**), with the password of its web page (user `admin`). Tested with the **DH-CS4010-8ET-110**; other models may work but are untested.
 - **Each port is a device** ("Port 6") with the **Connected device** field, which is edited from Home Assistant and stored in the switch (up to 16 letters, numbers, spaces or `_`; accents are removed). It also shows: connected, speed, traffic from and to the device, blocked by loop and, with PoE, power.

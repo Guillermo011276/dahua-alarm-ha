@@ -81,6 +81,16 @@ Solo una aplicación por vez puede hablar por la cámara. No está disponible en
 
 **Hablar por el portero:** usa su propia cámara, llamada **Hablar**, con los mismos requisitos. Está aparte para que mirar la cámara común no lo ocupe: el canal de voz se abre solo mientras la cámara *Hablar* está abierta. No abre la puerta ni atiende una llamada. Si se cambia el formato del video del portero, recargá la integración.
 
+**La ventana del portero:** cuando tocan, sale en pantalla por encima de lo que estés viendo, con la imagen y los botones **Atender**, **Cortar** y **Abrir puerta**. Se instala sola y viene apagada en todos lados. Se configura en **Portero**, en la barra lateral, que solo ven los administradores:
+- **Usuarios:** quién recibe el aviso y quién puede abrir la puerta. Al principio, solo los administradores. ⚠️ El permiso para abrir vale en todo Home Assistant, también para el botón *Abrir puerta*, los paneles y los scripts: si otra persona ya lo usaba, hay que habilitarla. Las automatizaciones pueden abrir igual.
+- **Dispositivos:** cada navegador o app aparece solo en la lista al abrir Home Assistant. Ponele un nombre y marcá **Muestra el aviso** donde quieras. En el celular donde ya usás DMSS conviene dejarlo apagado. Si se borran los datos del navegador, figura como uno nuevo.
+- **Probar en este dispositivo:** muestra la ventana sin tocar el portero.
+- **Registro de llamadas:** quién atendió, cortó o abrió desde Home Assistant, y en qué dispositivo. Lo atendido con DMSS o con el monitor figura como "fuera de Home Assistant".
+
+*Atender* prende el micrófono, cierra el aviso en los demás dispositivos y hace callar al monitor y a los celulares. *Cortar* corta en todos lados. La ✕ cierra el aviso solo en ese dispositivo. Para hablar hace falta lo mismo que para la cámara *Hablar* y entrar a Home Assistant por https (o desde la misma máquina); si no, se ve y se escucha.
+
+**Con Home Assistant minimizado** sale un aviso del sistema: hay que aceptar el permiso que pide el navegador la primera vez, y también necesita https. Con el navegador cerrado no avisa. Si Chrome tiene prendido el ahorro de memoria, agregá la dirección de Home Assistant a los sitios siempre activos.
+
 ### 2.3 Switches administrables
 **Añadir integración → Dahua All-in-One → Por dirección IP** (o **Buscar en la red**), con la clave de su página web (usuario `admin`). Probado con el **DH-CS4010-8ET-110**; otros modelos pueden andar, pero no se probaron.
 - **Cada puerto es un dispositivo** ("Puerto 6") con el campo **Equipo conectado**, que se edita desde Home Assistant y queda guardado en el switch (hasta 16 letras, números, espacios o `_`; los acentos se quitan solos). También muestra: conectado, velocidad, tráfico desde y hacia el equipo, bloqueado por bucle y, si tiene PoE, consumo.

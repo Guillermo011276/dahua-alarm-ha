@@ -87,7 +87,7 @@
     dialog, .bar { border: 0; background: var(--card-background-color, #fff); color: var(--ink); box-shadow: 0 12px 48px #0009;
       font: 16px/1.4 var(--ha-font-family-body, Roboto, system-ui, sans-serif); }
     dialog { padding: 0; margin: auto; border-radius: 24px; overflow: auto; width: min(480px, 94vw); max-height: 96dvh; }
-    dialog:focus { outline: 0; }
+    dialog:focus, h2:focus { outline: 0; }
     dialog::backdrop { background: #000a; }
     button { font: inherit; color: inherit; cursor: pointer; border: 0; min-height: 44px; border-radius: 12px; background: var(--key); }
     button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
