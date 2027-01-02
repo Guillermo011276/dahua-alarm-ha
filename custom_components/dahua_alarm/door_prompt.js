@@ -34,6 +34,11 @@
       allow_why: "Este dispositivo avisa cuando tocan el portero. Para enterarte también con esta ventana minimizada, falta tu permiso.",
       allow: "Permitir avisos",
       later: "Ahora no",
+      program: "Programa para avisar siempre",
+      program_why: "Esta PC puede avisar aunque el navegador esté cerrado. Bajá el programa, abrilo y después tocá Conectar.",
+      program_get: "Bajar el programa",
+      program_pair: "Conectar",
+      program_asked: "Si ya lo abriste, el programa te pide confirmar. Si no aparece nada, abrilo y tocá Conectar otra vez.",
     },
     en: {
       ringing: "Someone is at the door",
@@ -64,6 +69,11 @@
       allow_why: "This device alerts you when someone rings the door phone. To get it with this window minimised too, it needs your permission.",
       allow: "Allow notifications",
       later: "Not now",
+      program: "Program to always alert",
+      program_why: "This PC can alert you even with the browser closed. Download the program, open it and then press Connect.",
+      program_get: "Download the program",
+      program_pair: "Connect",
+      program_asked: "If you already opened it, the program asks you to confirm. If nothing shows up, open it and press Connect again.",
     },
   };
   const hass = () => document.querySelector("home-assistant")?.hass;
@@ -112,7 +122,8 @@
     .bar { position: fixed; z-index: 9; inset: auto 16px 16px; margin: auto; width: fit-content; max-width: min(620px, calc(100vw - 32px));
       border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .bar p { margin: 0; flex: 1 1 280px; }
-    .bar button { padding: 0 16px; }
+    .bar button, .bar .button { padding: 0 16px; }
+    .bar .button { display: grid; place-items: center; min-height: 44px; border-radius: 12px; text-decoration: none; }
     .bar .go { background: var(--focus); color: var(--text-primary-color, #fff); }
     @media (max-height: 560px) { .pic { max-height: 44dvh; } .acts button { min-height: 52px; } .acts svg { display: none; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`;
@@ -174,6 +185,8 @@
   let state = { calls: [] };
   let win; // ventana abierta
   let bar;
+  const only = window.dahuaDoorWindow; // página suelta que abre el programa de Windows, sin Home Assistant alrededor
+  const PROGRAM = "https://github.com/Guillermo011276/dahua-alarm-ha/releases/latest/download/PorteroHA.exe";
 
   const send = (entry_id, action) =>
     conn.sendMessagePromise({ type: "dahua_alarm/door_action", key: state.key, entry_id, action });
@@ -334,8 +347,11 @@
       this.update(call);
       this.dialog.showModal();
       this.title.focus(); // un Enter de más no atiende ni corta
-      if (state.sound !== false) this.chime = new Chime();
-      this.notify();
+      // En la página suelta, o con esta oculta y el programa en escucha, avisa el programa.
+      if (!only && !(state.program && document.hidden)) {
+        if (state.sound !== false) this.chime = new Chime();
+        this.notify();
+      }
       this.snap();
       if (call.camera && !call.test) {
         this.view = new Link(call.camera, { onplay: () => (this.photo.hidden = true) });
@@ -403,7 +419,7 @@
 
     /* Foto mientras el video arranca, y en su lugar si no arranca. */
     snap() {
-      const url = hass()?.states?.[this.call.camera]?.attributes?.entity_picture;
+      const url = this.call.picture;
       if (url) this.photo.src = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
     }
 
@@ -556,6 +572,7 @@
       this.voice?.stop();
       this.host.remove();
       if (win === this) win = undefined;
+      if (only) only.update(Boolean(win));
     }
   }
 
@@ -572,6 +589,7 @@
       const next = state.calls.find((call) => call.state === "ringing" && !closed.has(call.id));
       if (next) win = new CallWindow(next);
     }
+    if (only) return only.update(state.calls.length || win);
     stayAwake(state.alert);
     askNotices();
   };
@@ -592,20 +610,47 @@
   const askNotices = () => {
     const wanted = state.alert && window.isSecureContext && "Notification" in window &&
       Notification.permission === "default" && !memory.get("dahuaDoorNoNotices");
-    if (!wanted) {
+    const program = state.always && !state.paired && /Windows/.test(navigator.userAgent) && !skipped;
+    const kind = program ? "program" : wanted ? "notices" : "";
+    if (bar && bar.kind !== kind) {
+      bar.remove();
+      bar = undefined;
+    }
+    if (bar || !kind) return;
+    const t = texts();
+    const done = () => {
       bar?.remove();
       bar = undefined;
-    } else if (!bar) {
-      const t = texts();
-      const done = () => {
-        bar?.remove();
-        bar = undefined;
-      };
+    };
+    if (program) offerProgram(t, done);
+    else {
       bar = mount(el("div", { class: "bar", role: "region", "aria-label": t.allow },
         el("p", {}, t.allow_why),
         el("button", { type: "button", class: "go", onclick: () => Notification.requestPermission().then(done, done) }, t.allow),
         el("button", { type: "button", onclick: () => { memory.set("dahuaDoorNoNotices", "1"); done(); } }, t.later)));
     }
+    bar.kind = kind;
+  };
+
+  /* Con "Siempre" elegido en el panel: bajar el programa y conectarlo, sin escribir nada. */
+  let skipped = false;
+  const offerProgram = (t, done) => {
+    const why = el("p", { role: "status" }, t.program_why);
+    const pair = async () => {
+      try {
+        const { code } = await conn.sendMessagePromise({ type: "dahua_alarm/door_pair", key: state.key });
+        const ua = navigator.userAgent;
+        const browser = /Edg\//.test(ua) ? "msedge" : /Firefox/.test(ua) ? "firefox" : "chrome";
+        el("a", { href: `portero-ha://pair?${new URLSearchParams({ url: location.origin, code, browser })}` }).click();
+        why.textContent = t.program_asked;
+      } catch (err) {
+        why.textContent = err?.message || t.no_order;
+      }
+    };
+    bar = mount(el("div", { class: "bar", role: "region", "aria-label": t.program }, why,
+      el("a", { class: "button go", href: PROGRAM, rel: "noopener" }, t.program_get),
+      el("button", { type: "button", onclick: pair }, t.program_pair),
+      el("button", { type: "button", onclick: () => { skipped = true; done(); } }, t.later)));
   };
 
   const onMessage = (msg) => {
@@ -619,7 +664,7 @@
     const mine = ++attempt;
     for (let i = 0; i < 60 && mine === attempt; i++) {
       try {
-        await conn.subscribeMessage(onMessage, { type: "dahua_alarm/door_screen", device: deviceId(), label: deviceLabel() }, { resubscribe: false });
+        await conn.subscribeMessage(onMessage, { type: "dahua_alarm/door_screen", device: deviceId(), label: deviceLabel(), window: Boolean(only), visible: !document.hidden }, { resubscribe: false });
         return;
       } catch (err) {
         if (err?.code !== "unknown_command") return; // se cortó: vuelve a entrar con "ready"
@@ -646,6 +691,9 @@
       state = { calls: [] };
       win?.close();
       subscribe();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (state.key) conn.sendMessagePromise({ type: "dahua_alarm/door_visible", key: state.key, visible: !document.hidden }).catch(() => {});
     });
     subscribe();
   };

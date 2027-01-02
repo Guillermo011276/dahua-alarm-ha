@@ -9,22 +9,33 @@ administradores.
 
 Dispositivo = un navegador (o la app): guarda un identificador propio, porque Home Assistant
 no los distingue. Los nuevos aparecen en la lista con el aviso apagado.
+
+Con "Siempre", esa PC avisa también con el navegador cerrado, con el programa de la carpeta
+windows/. El programa no entra a Home Assistant: con su clave solo se entera de que están
+tocando, y abre door.html, que usa la sesión del navegador.
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
+import hashlib
+from http import HTTPStatus
+import json
 import logging
 from pathlib import Path
+import secrets
 import time
 from typing import TYPE_CHECKING, Any
 import uuid
 
+from aiohttp import web
 import voluptuous as vol
 
 from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
+from homeassistant.components.http import HomeAssistantView
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -41,11 +52,15 @@ _LOGGER = logging.getLogger(__name__)
 DATA_PROMPT = f"{DOMAIN}_door_prompt"
 SCRIPT = "door_prompt.js"
 PANEL_SCRIPT = "door_panel.js"
+WINDOW_PAGE = "door.html"  # la ventana sola, para el programa de Windows
+WINDOW_SCRIPT = "door_window.js"
 ICON = "door_icon.png"
 PANEL_PATH = "dahua-portero"
 MAX_LOG = 200
 MAX_DEVICES = 100
 SAVE_DELAY = 2
+PAIR_TIME = 600  # segundos que sirve el código para conectar el programa
+BEAT = 15  # segundos entre señales de vida al programa
 
 
 @dataclass(eq=False)
@@ -56,12 +71,23 @@ class Screen:
     msg_id: int
     device: str
     label: str
+    window: bool = False  # la abrió el programa de Windows
+    visible: bool = True
     key: str = field(default_factory=lambda: uuid.uuid4().hex)
-    hidden: set[str] = field(default_factory=set)  # llamadas cerradas con la ✕ solo acá
 
     @property
     def user(self) -> User:
         return self.connection.user
+
+
+@dataclass(eq=False)
+class Program:
+    """El programa de Windows de un dispositivo, en escucha."""
+
+    device: str
+    user: User
+    changed: asyncio.Event = field(default_factory=asyncio.Event)
+    revoked: bool = False
 
 
 @dataclass(eq=False)
@@ -73,6 +99,7 @@ class Call:
     missed: bool = False
     holder: Screen | None = None  # quién atendió desde Home Assistant
     connected: bool = False  # su voz ya está abierta
+    hidden: set[str] = field(default_factory=set)  # dispositivos donde la cerraron con la ✕
     started: float = field(default_factory=time.monotonic)
     id: str = field(default_factory=lambda: uuid.uuid4().hex)
 
@@ -97,6 +124,8 @@ class DoorPrompt:
         self.log: list[dict[str, Any]] = []
         self.doors: dict[str, Door] = {}
         self.screens: dict[str, Screen] = {}
+        self.programs: list[Program] = []
+        self._codes: dict[str, tuple[str, float]] = {}  # código -> (dispositivo, vence)
         self.version = ""
 
     async def async_load(self) -> None:
@@ -126,8 +155,14 @@ class DoorPrompt:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="door_not_allowed")
         return user
 
-    def _gets(self, screen: Screen) -> bool:
+    def _gets(self, screen: Screen | Program) -> bool:
         return self.allows(screen.user, "alert") and bool(self.devices.get(screen.device, {}).get("alert"))
+
+    def _always(self, device: str) -> bool:
+        return bool(self.devices.get(device, {}).get("always"))
+
+    def _listening(self, device: str) -> bool:
+        return any(program.device == device for program in self.programs)
 
     # Registro
 
@@ -203,8 +238,7 @@ class DoorPrompt:
             door.call = Call(self._write(door, "ringing"))
         else:  # volvieron a tocar: si alguien está hablando, avisa a los demás sin cortarle
             call.ringing, call.missed = True, False
-        for screen in self.screens.values():
-            screen.hidden.discard(door.call.id)
+        door.call.hidden.clear()
         self._send_all()
 
     @callback
@@ -244,7 +278,7 @@ class DoorPrompt:
         if call is None or not (mine or (call.ringing and self._gets(screen))):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="door_call_over")
         if action == "hide":
-            screen.hidden.add(call.id)
+            call.hidden.add(screen.device)
         elif action == "answer" and not mine:
             if (other := self._holder(screen)) is not None:  # una sola conversación por pantalla
                 self._finish(other)
@@ -314,6 +348,8 @@ class DoorPrompt:
     def _send_all(self) -> None:
         for screen in list(self.screens.values()):
             self.send(screen)
+        for program in self.programs:
+            program.changed.set()
 
     @callback
     def send(self, screen: Screen) -> None:
@@ -324,7 +360,7 @@ class DoorPrompt:
             if call is None:
                 continue
             mine = call.holder is screen
-            if not mine and not (gets and call.ringing and call.id not in screen.hidden):
+            if not mine and not (gets and call.ringing and screen.device not in call.hidden):
                 continue
             view, talk = (door.coordinator.cameras.get(key) for key in ("camera", "camera_talk"))
             calls.append({
@@ -334,6 +370,7 @@ class DoorPrompt:
                 "state": "talking" if mine else "ringing",
                 "age": round(time.monotonic() - call.started, 1),
                 "camera": view.entity_id if view else None,
+                "picture": view.entity_picture if view else None,
                 "talk": talk.entity_id if talk and talk.talks_here() else None,
             })
         device = self.devices.get(screen.device, {})
@@ -342,8 +379,82 @@ class DoorPrompt:
             "alert": gets and bool(self.doors),
             "sound": device.get("sound", True),
             "can_open": self.allows(screen.user, "door"),
+            "always": gets and self._always(screen.device),
+            "paired": bool(device.get("program")),
+            "program": self._always(screen.device) and self._listening(screen.device),
             "calls": calls,
         }))
+
+    # Programa de Windows
+
+    @callback
+    def async_see(self, screen: Screen, visible: bool) -> None:
+        """La página quedó a la vista o no: si se ve, el aviso lo da ella y no el programa."""
+        screen.visible = visible
+        self._send_all()
+
+    def program_state(self, program: Program) -> dict[str, Any]:
+        """Lo único que sabe el programa: si están tocando, en qué portero y qué página abrir."""
+        ringing = self._gets(program) and self._always(program.device) and program.user.is_active
+        covered = any(
+            s.device == program.device and s.visible and not s.window for s in self.screens.values()
+        )
+        return {
+            "page": f"/{DOMAIN}/{WINDOW_PAGE}?v={self.version}",
+            "sound": bool(self.devices.get(program.device, {}).get("sound", True)),
+            "calls": [
+                {"id": door.call.id, "name": self._name(door), "covered": covered}
+                for door in self.doors.values()
+                if ringing and door.call and door.call.ringing and program.device not in door.call.hidden
+            ],
+        }
+
+    @callback
+    def async_pair_code(self, screen: Screen) -> str:
+        """Código de un solo uso para conectar el programa de esta PC."""
+        if not (self._gets(screen) and self._always(screen.device)):
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="door_program_off")
+        now = time.monotonic()
+        self._codes = {c: item for c, item in self._codes.items() if item[1] > now and item[0] != screen.device}
+        code = secrets.token_urlsafe(24)
+        self._codes[code] = (screen.device, now + PAIR_TIME)
+        return code
+
+    @callback
+    def async_pair(self, code: str, pc: str) -> str | None:
+        """Cambia el código por la clave del programa. Se guarda solo su huella."""
+        device, until = self._codes.pop(code, ("", 0.0))
+        if until < time.monotonic() or device not in self.devices:
+            return None
+        self._drop_program(device)
+        key = secrets.token_urlsafe(32)
+        self.devices[device]["program"] = {"hash": _print(key), "pc": pc[:60]}
+        self._save()
+        self._send_all()
+        return key
+
+    def program_device(self, key: str) -> str | None:
+        mark = _print(key)
+        return next(
+            (name for name, item in self.devices.items()
+             if item.get("program") and secrets.compare_digest(item["program"]["hash"], mark)),
+            None,
+        )
+
+    @callback
+    def _drop_program(self, device: str) -> None:
+        """La clave deja de servir y el programa conectado se entera."""
+        self.devices.get(device, {}).pop("program", None)
+        for program in self.programs:
+            if program.device == device:
+                program.revoked = True
+                program.changed.set()
+
+    @callback
+    def async_unpair(self, device: str) -> None:
+        self._drop_program(device)
+        self._save()
+        self._send_all()
 
     # Configuración
 
@@ -361,6 +472,8 @@ class DoorPrompt:
             "devices": [
                 {"id": key, "name": item["name"] or item["label"], "user": names.get(item["user_id"], ""),
                  "alert": item["alert"], "sound": item["sound"], "seen": item["seen"],
+                 "windows": "Windows" in item["label"], "always": bool(item.get("always")),
+                 "pc": (item.get("program") or {}).get("pc"), "listening": self._listening(key),
                  "online": any(screen.device == key for screen in self.screens.values())}
                 for key, item in sorted(
                     self.devices.items(), key=lambda pair: ((pair[1]["name"] or pair[1]["label"]).lower(), pair[0])
@@ -377,7 +490,7 @@ class DoorPrompt:
                 {name: bool(value) for name, value in changes.items() if name in ("alert", "door")}
             )
         elif (device := self.devices.get(key)) is not None:
-            device.update({name: bool(value) for name, value in changes.items() if name in ("alert", "sound")})
+            device.update({name: bool(value) for name, value in changes.items() if name in ("alert", "sound", "always")})
             if "name" in changes:
                 device["name"] = str(changes["name"]).strip()[:60]
         self._save()
@@ -385,6 +498,7 @@ class DoorPrompt:
 
     @callback
     def async_forget_device(self, key: str) -> None:
+        self._drop_program(key)
         self.devices.pop(key, None)
         self._save()
         self._send_all()
@@ -413,6 +527,10 @@ class DoorPrompt:
             frontend.async_remove_panel(self.hass, PANEL_PATH, warn_if_unknown=False)
 
 
+def _print(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
 def get_prompt(hass: HomeAssistant) -> DoorPrompt:
     return hass.data[DATA_PROMPT]
 
@@ -422,16 +540,53 @@ def get_prompt(hass: HomeAssistant) -> DoorPrompt:
         vol.Required("type"): f"{DOMAIN}/door_screen",
         vol.Required("device"): vol.All(str, vol.Match(r"^[\w-]{16,64}$")),
         vol.Optional("label", default=""): vol.All(str, vol.Length(max=60)),
+        vol.Optional("window", default=False): bool,
+        vol.Optional("visible", default=True): bool,
     }
 )
 @callback
 def ws_screen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Una página abierta: recibe las llamadas que le tocan y cada cambio."""
     prompt = get_prompt(hass)
-    screen = Screen(connection, msg["id"], msg["device"], msg["label"])
+    screen = Screen(connection, msg["id"], msg["device"], msg["label"], msg["window"], msg["visible"])
     connection.subscriptions[msg["id"]] = prompt.async_open_screen(screen)
     connection.send_result(msg["id"])
-    prompt.send(screen)
+    prompt._send_all()
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/door_visible",
+        vol.Required("key"): str,
+        vol.Required("visible"): bool,
+    }
+)
+@callback
+def ws_visible(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    prompt = get_prompt(hass)
+    if (screen := _screen(prompt, connection, msg)) is not None:
+        prompt.async_see(screen, msg["visible"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/door_pair", vol.Required("key"): str})
+@callback
+def ws_pair(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Código para conectar el programa de Windows a esta PC."""
+    prompt = get_prompt(hass)
+    if (screen := _screen(prompt, connection, msg)) is not None:
+        connection.send_result(msg["id"], {"code": prompt.async_pair_code(screen)})
+
+
+def _screen(
+    prompt: DoorPrompt, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> Screen | None:
+    """La página que pide, si es de esta misma conexión."""
+    screen = prompt.screens.get(msg["key"])
+    if screen is None or screen.connection is not connection:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown screen")
+        return None
+    return screen
 
 
 @websocket_api.websocket_command(
@@ -446,9 +601,7 @@ def ws_screen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
 async def ws_action(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Un botón de la ventana."""
     prompt = get_prompt(hass)
-    screen = prompt.screens.get(msg["key"])
-    if screen is None or screen.connection is not connection:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown screen")
+    if (screen := _screen(prompt, connection, msg)) is None:
         return
     await prompt.async_action(screen, msg["entry_id"], msg["action"])
     connection.send_result(msg["id"])
@@ -469,6 +622,8 @@ async def ws_config(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         vol.Optional("alert"): bool,
         vol.Optional("door"): bool,
         vol.Optional("sound"): bool,
+        vol.Optional("always"): bool,
+        vol.Optional("unpair"): bool,
         vol.Optional("name"): str,
         vol.Optional("forget"): bool,
     }
@@ -479,18 +634,91 @@ async def ws_config_set(hass: HomeAssistant, connection: websocket_api.ActiveCon
     prompt = get_prompt(hass)
     if msg["kind"] == "device" and msg.get("forget"):
         prompt.async_forget_device(msg["target"])
+    elif msg["kind"] == "device" and msg.get("unpair"):
+        prompt.async_unpair(msg["target"])
     else:
-        changes = {name: msg[name] for name in ("alert", "door", "sound", "name") if name in msg}
+        changes = {name: msg[name] for name in ("alert", "door", "sound", "always", "name") if name in msg}
         prompt.async_set(msg["kind"], msg["target"], changes)
     connection.send_result(msg["id"], await prompt.async_config())
+
+
+class PairView(HomeAssistantView):
+    """El programa cambia el código de un solo uso por su clave."""
+
+    url = f"/api/{DOMAIN}/door_pair"
+    name = f"api:{DOMAIN}:door_pair"
+    requires_auth = False
+
+    async def post(self, request: web.Request) -> web.Response:
+        try:
+            data = await request.json()
+            code, pc = str(data["code"]), str(data.get("pc") or "")
+        except (ValueError, KeyError, TypeError):
+            return self.json_message("Invalid request", HTTPStatus.BAD_REQUEST)
+        if (key := get_prompt(request.app["hass"]).async_pair(code, pc)) is None:
+            return self.json_message("Code expired", HTTPStatus.GONE)
+        return self.json({"key": key})
+
+
+class WatchView(HomeAssistantView):
+    """El programa queda en escucha: una línea JSON por cada cambio y una vacía cada tanto.
+
+    La clave va en un encabezado propio. Una que ya no sirve se contesta con 410 y no con 401:
+    Home Assistant podría bloquear la dirección de esa PC.
+    """
+
+    url = f"/api/{DOMAIN}/door_watch"
+    name = f"api:{DOMAIN}:door_watch"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.StreamResponse:
+        hass: HomeAssistant = request.app["hass"]
+        prompt = get_prompt(hass)
+        device = prompt.program_device(request.headers.get("X-Door-Key", ""))
+        user = await hass.auth.async_get_user(prompt.devices[device]["user_id"]) if device else None
+        if device is None or user is None:
+            return self.json_message("Not paired", HTTPStatus.GONE)
+        program = Program(device, user)
+        response = web.StreamResponse(
+            headers={"Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+        )
+        await response.prepare(request)
+        prompt.programs.append(program)
+        prompt._send_all()
+        try:
+            while not program.revoked and not hass.is_stopping:
+                program.changed.clear()
+                await response.write(json.dumps(prompt.program_state(program)).encode() + b"\n")
+                while not program.changed.is_set():
+                    try:
+                        async with asyncio.timeout(BEAT):
+                            await program.changed.wait()
+                    except TimeoutError:
+                        await response.write(b"\n")
+        except (ConnectionError, TimeoutError):
+            pass
+        finally:
+            prompt.programs.remove(program)
+            prompt._send_all()
+        return response
+
+    async def delete(self, request: web.Request) -> web.Response:
+        """Quitaron el programa de la PC."""
+        prompt = get_prompt(request.app["hass"])
+        if device := prompt.program_device(request.headers.get("X-Door-Key", "")):
+            prompt.async_unpair(device)
+        return self.json({})
 
 
 async def async_setup_door_prompt(hass: HomeAssistant) -> None:
     """Se llama una vez, al cargar la integración."""
     prompt = hass.data[DATA_PROMPT] = DoorPrompt(hass)
     await prompt.async_load()
-    for command in (ws_screen, ws_action, ws_config, ws_config_set):
+    for command in (ws_screen, ws_visible, ws_pair, ws_action, ws_config, ws_config_set):
         websocket_api.async_register_command(hass, command)
+    if "http" in hass.config.components:
+        hass.http.register_view(PairView())
+        hass.http.register_view(WatchView())
     if "frontend" not in hass.config.components:
         return
     from homeassistant.components.frontend import add_extra_js_url
@@ -500,6 +728,8 @@ async def async_setup_door_prompt(hass: HomeAssistant) -> None:
     await hass.http.async_register_static_paths([
         StaticPathConfig(f"/{DOMAIN}/{SCRIPT}", str(here / SCRIPT), True),
         StaticPathConfig(f"/{DOMAIN}/{PANEL_SCRIPT}", str(here / PANEL_SCRIPT), True),
+        StaticPathConfig(f"/{DOMAIN}/{WINDOW_SCRIPT}", str(here / WINDOW_SCRIPT), True),
+        StaticPathConfig(f"/{DOMAIN}/{WINDOW_PAGE}", str(here / WINDOW_PAGE), False),
         StaticPathConfig(f"/{DOMAIN}/{ICON}", str(here / "brand" / "icon.png"), True),
     ])
     prompt.version = str((await async_get_integration(hass, DOMAIN)).version)

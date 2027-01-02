@@ -1568,6 +1568,9 @@
     "door_not_allowed": {
       "message": "Your user is not allowed to open this door. An administrator can change it in the door phone panel."
     },
+    "door_program_off": {
+      "message": "Turn on \"Always\" for this PC in the door phone panel first."
+    },
     "door_call_over": {
       "message": "That call is over or someone else answered it."
     },

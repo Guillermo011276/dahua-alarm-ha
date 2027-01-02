@@ -1,0 +1,55 @@
+name: Windows program
+
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: windows/go.sum
+      - name: Build
+        run: |
+          version=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' ../custom_components/dahua_alarm/manifest.json)
+          number=$(echo "$version" | sed 's/[^0-9.].*//').0
+          go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64 --file-version "$number" --product-version "$number"
+          go vet .
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$version" -o PorteroHA.exe .
+          sha256sum PorteroHA.exe
+      - name: Test
+        run: PORTERO_HA_EXE="$(cygpath -w "$PWD/PorteroHA.exe")" go test -tags smoke -timeout 4m -v .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PorteroHA
+          path: windows/PorteroHA.exe
+
+  publish:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PorteroHA
+      - run: gh release upload "$TAG" PorteroHA.exe --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

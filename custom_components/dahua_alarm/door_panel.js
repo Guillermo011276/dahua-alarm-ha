@@ -22,8 +22,15 @@
       online: "Abierto ahora",
       seen: (when) => `Visto el ${when}`,
       name: "Nombre del dispositivo",
+      when: "Cuándo avisa",
+      when_open: "Solo con el navegador abierto",
+      when_always: "Siempre, con el programa",
+      pc_missing: "Falta instalarlo: abrí Home Assistant en esa PC y seguí el cartel de abajo.",
+      pc_on: (pc) => `Programa en escucha en ${pc}`,
+      pc_off: (pc) => `Programa sin conexión en ${pc}`,
+      pc_drop: "Desconectar el programa",
       forget: "Quitar de la lista",
-      devices_note: "Cada navegador o app aparece solo en la lista la primera vez que abre Home Assistant, con el aviso apagado. En el celular donde ya usás DMSS conviene dejarlo apagado. Avisa con Home Assistant abierto, aunque esté minimizado.",
+      devices_note: "Cada navegador o app aparece solo en la lista la primera vez que abre Home Assistant, con el aviso apagado. En el celular donde ya usás DMSS conviene dejarlo apagado. Avisa con Home Assistant abierto, aunque esté minimizado. En una PC con Windows también podés elegir que avise siempre, con un programa.",
       no_devices: "Todavía no hay dispositivos.",
       test: "Probar en este dispositivo",
       test_wait: "Sale en 5 segundos. Podés minimizar la ventana para probar también eso.",
@@ -60,8 +67,15 @@
       online: "Open now",
       seen: (when) => `Last seen ${when}`,
       name: "Device name",
+      when: "When it alerts",
+      when_open: "Only with the browser open",
+      when_always: "Always, with the program",
+      pc_missing: "Not installed yet: open Home Assistant on that PC and follow the message at the bottom.",
+      pc_on: (pc) => `Program listening on ${pc}`,
+      pc_off: (pc) => `Program not connected on ${pc}`,
+      pc_drop: "Disconnect the program",
       forget: "Remove from the list",
-      devices_note: "Every browser or app is added to the list the first time it opens Home Assistant, with the alert off. On a phone that already uses DMSS it is best left off. It alerts while Home Assistant is open, even if minimised.",
+      devices_note: "Every browser or app is added to the list the first time it opens Home Assistant, with the alert off. On a phone that already uses DMSS it is best left off. It alerts while Home Assistant is open, even if minimised. On a Windows PC you can also choose to always be alerted, with a program.",
       no_devices: "No devices yet.",
       test: "Test on this device",
       test_wait: "It will show in 5 seconds. You can minimise the window to test that too.",
@@ -106,6 +120,9 @@
     input[type="text"] { font: inherit; color: inherit; background: none; border: 1px solid transparent; border-bottom-color: var(--line);
       border-radius: 6px; width: 100%; min-height: 40px; padding: 4px 6px; margin-inline-start: -6px; }
     button { font: inherit; color: inherit; cursor: pointer; border: 0; min-height: 44px; min-width: 44px; border-radius: 12px; background: none; }
+    select { font: inherit; font-size: 14px; color: inherit; background: var(--card-background-color, #fff); border: 1px solid var(--line);
+      border-radius: 8px; min-height: 40px; max-width: 100%; padding: 4px 6px; margin: 6px 0; }
+    .text { color: var(--focus); font-size: 14px; padding: 0; text-align: start; }
     .go { background: var(--focus); color: var(--text-primary-color, #fff); padding: 0 16px; margin-top: 12px; }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     ul { list-style: none; margin: 0; padding: 0; }
@@ -172,7 +189,7 @@
         const text = JSON.stringify(data);
         if (text === this.shown && !change) return;
         // No se redibuja mientras se está escribiendo un nombre.
-        if (!change && this.shadowRoot.activeElement?.type === "text") return;
+        if (!change && this.shadowRoot.activeElement?.matches('[type="text"], select')) return;
         this.shown = text;
         this.draw(data);
       } catch {
@@ -211,7 +228,8 @@
             el("input", { type: "text", id: `device-${item.id}-name`, value: item.name, maxlength: "60", "aria-label": t.name,
               onchange: (event) => this.load({ kind: "device", target: item.id, name: event.target.value }),
               onkeydown: (event) => event.key === "Enter" && event.target.blur() }),
-            el("small", {}, where.filter(Boolean).join(" · "))),
+            el("small", {}, where.filter(Boolean).join(" · ")),
+            ...(item.windows && item.alert ? this.program(item) : [])),
           check("device", item, "alert", t.shows),
           check("device", item, "sound", t.sound),
           el("td", {}, item.online ? "" : el("button", { type: "button", "aria-label": `${t.forget}: ${item.name}`, title: t.forget,
@@ -240,6 +258,20 @@
         el("section", {}, el("h2", {}, t.log), log.length ? el("ul", {}, ...log) : el("p", {}, t.empty))
       );
       if (focus) this.shadowRoot.getElementById(focus)?.focus();
+    }
+
+    /* "Siempre" es solo para Windows: el programa queda en escucha con el navegador cerrado. */
+    program(item) {
+      const { t } = this;
+      const change = (key, value) => this.load({ kind: "device", target: item.id, [key]: value });
+      const pick = el("select", { id: `device-${item.id}-always`, "aria-label": `${item.name}: ${t.when}`,
+        onchange: (event) => change("always", event.target.value === "1") },
+        el("option", { value: "0" }, t.when_open), el("option", { value: "1" }, t.when_always));
+      pick.value = item.always ? "1" : "0";
+      const nodes = [pick];
+      if (item.always) nodes.push(el("small", {}, !item.pc ? t.pc_missing : item.listening ? t.pc_on(item.pc) : t.pc_off(item.pc)));
+      if (item.pc) nodes.push(el("button", { type: "button", class: "text", onclick: () => change("unpair", true) }, t.pc_drop));
+      return nodes;
     }
 
     async test() {
