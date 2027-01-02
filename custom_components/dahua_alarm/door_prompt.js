@@ -121,7 +121,7 @@
     .acts .mute { color: var(--ink); background: var(--key); }
     .bar { position: fixed; z-index: 9; inset: auto 16px 16px; margin: auto; width: fit-content; max-width: min(620px, calc(100vw - 32px));
       border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .bar p { margin: 0; flex: 1 1 280px; }
+    .bar p { margin: 0; flex: 1 1 100%; }
     .bar button, .bar .button { padding: 0 16px; }
     .bar .button { display: grid; place-items: center; min-height: 44px; border-radius: 12px; text-decoration: none; }
     .bar .go { background: var(--focus); color: var(--text-primary-color, #fff); }
