@@ -1289,6 +1289,12 @@
       },
       "cam_time_zone": {
         "name": "Time zone"
+      },
+      "cam_main_resolution": {
+        "name": "Main video resolution"
+      },
+      "cam_sub_resolution": {
+        "name": "Low resolution video size"
       }
     },
     "number": {

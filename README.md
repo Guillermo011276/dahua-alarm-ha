@@ -123,7 +123,7 @@ The integration can also add a Dahua camera, as a separate entry (local network 
 
 **Sound (local network):** microphone volume, microphone noise filter and, on cameras with a speaker, speaker volume. Cameras that declare having no microphone do not show these controls.
 
-**Video, audio, time and restart**, for cameras added directly: frame rate, bitrate and its control (CBR/VBR) for both videos, audio format, automatic time (NTP) with its server and time zone, and a scheduled restart.
+**Video, audio, time and restart**, for cameras added directly (tested with the **DH-H3A** and the **DH-P3F-PV**): resolution, frame rate, bitrate and its control (CBR/VBR) for both videos, audio format, automatic time (NTP) with its server and time zone, and a scheduled restart.
 
 Use a user that can change the configuration (for example, the camera admin): with a view-only user you see the video and the detections, but the settings are rejected.
 

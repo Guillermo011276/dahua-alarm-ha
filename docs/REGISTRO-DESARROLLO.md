@@ -2,9 +2,17 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 02/01/2027 · Versión 0.66.0b1: resolución, y todo en una sola rama
+
+- **Une** la 0.64.0b1 (ventana del portero) y la 0.65.0b1 (línea de tiempo), que salían por separado de la 0.63.0b1.
+- **Resolución (`Encode`: `Width`, `Height` y `CustomResolutionName`):** las opciones salen de `magicBox.getProductDefinition`, campo `EncodingResolutionLimit`, con una lista por video (0 el principal, 1 el de baja resolución). Los nombres (1080P, 720P, D1, VGA, CIF, QVGA) se pasan a medidas; D1 y CIF cambian con la norma. Un nombre desconocido no se ofrece, y con una sola opción no aparece el ajuste.
+- **Ajustes de la 0.63.0b1 probados con una DH-H3A y una DH-P3F-PV:** guardan todos y vuelven al valor anterior, comparando las tablas enteras. G.711 queda a 8000 Hz; AAC y PCM, a 16000.
+- **Medido:** al subir los FPS, la DH-H3A sube sola el bitrate (de 1536 a 2560) y no lo baja al volver. Fuera de rango, las dos guardan el límite más cercano. `encode.getConfigCaps` da error en las dos.
+- **Falta** probar la resolución con cámaras reales.
+- 404 pruebas: 6 nuevas de la resolución.
+
 ## 02/01/2027 · Versión 0.65.0b1: línea de tiempo de las grabaciones
 
-- **La 0.64.0b1 es otra rama** (programa de Windows): esta sale de la 0.63.0b1 y no la incluye.
 - **Tarjeta `custom:dahua-timeline-card`** (`timeline_card.js`), sin librerías ni cambios en el grabador. `timeline.py` tiene los comandos `timeline_cameras`, `timeline_day` y `timeline_play`.
 - **El día:** los archivos de `mediaFileFind` y el historial de `detect_*`, del canal y de la cámara directa con el mismo número de serie. Medido en un DHI-NVR2108HS-I2: graba de corrido, corta un archivo en cada evento (896 en un día) y en algunos canales marcó solo `VideoMotion` donde la cámara directa había visto personas; en otros sí marca personas o cruces de línea. Los códigos desconocidos de `Events` salen como "Otro aviso".
 - **Lecturas:** un día terminado no se vuelve a pedir durante una hora; del de hoy se pide desde el último archivo. Hasta 6000 archivos por día.
@@ -26,8 +34,7 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 - **Audio:** los formatos salen de `devAudioEncode.getCaps` (`SourceType`), que necesita antes `devAudioEncode.factory.instance` con `{"channel": 0, "stream": 0}`. Sin esa respuesta no se ofrece. G.711 va con 8000 Hz y AAC con 16000; en PCM no se toca la frecuencia.
 - **Hora (`NTP`):** `Enable`, `Address` y `TimeZone`, un número de 0 a 32 (22 = GMT-3) según la documentación de la API HTTP de Dahua. Al prenderla se escribe también la zona de Home Assistant sin horario de verano: con la zona equivocada, la hora quedaría mal. `TimeZoneDesc` no se toca.
 - **Reinicio (`AutoMaintain`):** lo mismo que en el grabador, más el minuto. `RebootDay` pasó a `ipc_control.py`.
-- **Resolución, sin programar:** la DH-P3F-PV la declara en `magicBox.getProductDefinition`, campo `EncodingResolutionLimit` (una lista por video). Falta ver si la traen otros modelos.
-- 386 pruebas: 13 nuevas. **Falta probar todo con cámaras reales:** que guarden cada tabla, qué frecuencia piden con G.711 y PCM, y que se pueda seguir hablando después de cambiar el formato del audio.
+- 386 pruebas: 13 nuevas.
 
 
 ## 02/01/2027 · Versión 0.62.0b1: ventana del portero

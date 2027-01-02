@@ -14,6 +14,7 @@ import asyncio
 from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
+import re
 from typing import Any
 
 from .ipc_local import CameraLocal
@@ -248,6 +249,38 @@ TIME_ZONES = tuple(f"GMT{item}" for item in (
     "+06:30", "+07:00", "+08:00", "+09:00", "+09:30", "+10:00", "+11:00", "+12:00", "+13:00", "-01:00", "-02:00",
     "-03:00", "-03:30", "-04:00", "-05:00", "-06:00", "-07:00", "-08:00", "-09:00", "-10:00", "-11:00", "-12:00",
 ))
+# Resoluciones que las cámaras nombran sin decir la medida.
+_SIZES = {"1080P": "1920x1080", "720P": "1280x720", "D1": "704x576", "VGA": "640x480", "CIF": "352x288", "QVGA": "320x240"}
+_SIZES_NTSC = {"D1": "704x480", "CIF": "352x240"}
+
+
+class Resolution(Choice):
+    """Tamaño de la imagen. Las opciones son las que declara cada cámara."""
+
+    def read(self, table: Table) -> str | None:
+        row = self.rows(table)[0]
+        return f"{row['Width']}x{row['Height']}"
+
+    def write(self, table: Table, option: str) -> None:
+        width, height = map(int, option.split("x"))
+        name = next((key for key, size in (*_SIZES.items(), *_SIZES_NTSC.items()) if size == option), option)
+        for row in self.rows(table):
+            row["Width"], row["Height"] = width, height
+            if "CustomResolutionName" in row:
+                row["CustomResolutionName"] = name
+
+
+def resolutions(definition: dict[str, Any], stream: int) -> list[str]:
+    """Las que la cámara declara para ese video (0: principal, 1: baja resolución)."""
+    sizes = _SIZES | (_SIZES_NTSC if definition.get("DefaultVideoStandard") == "NTSC" else {})
+    try:
+        names = [str(name).upper() for name in definition["EncodingResolutionLimit"][stream]]
+    except _MISSING:
+        return []
+    found = [sizes.get(name, name.lower()) for name in names]
+    return list(dict.fromkeys(size for size in found if re.fullmatch(r"\d+x\d+", size)))
+
+
 _RATE_CONTROL = {"CBR": "cbr", "VBR": "vbr"}
 _LIGHT_MODES = {"Auto": "auto", "Manual": "on", "Off": "off"}
 WHITE, INFRARED = "WhiteLight", "InfraredLight"
@@ -271,6 +304,8 @@ CHOICES: dict[str, Choice] = {
 }
 # Solo en una cámara directa: en un grabador o un portero, estas tablas son del equipo.
 DIRECT_CHOICES: dict[str, Choice] = {
+    "cam_main_resolution": Resolution("Encode", {}, _main_video),
+    "cam_sub_resolution": Resolution("Encode", {}, _sub_video),
     "cam_main_bitrate_control": Choice("Encode", _RATE_CONTROL, _main_video, "BitRateControl"),
     "cam_sub_bitrate_control": Choice("Encode", _RATE_CONTROL, _sub_video, "BitRateControl"),
     AUDIO_CODEC: AudioCodec(
@@ -536,8 +571,9 @@ class CameraControl:
                 options[VIDEO_FORMAT] = list(CHOICES[VIDEO_FORMAT].options.values())
                 options |= {key: list(item.options.values()) for key, item in DIRECT_CHOICES.items()}
                 options[AUDIO_CODEC] = [] if self.no_microphone else await self._async_audio_codecs()
-                if len(options[AUDIO_CODEC]) < 2:
-                    del options[AUDIO_CODEC]
+                options["cam_main_resolution"] = resolutions(definition, 0)
+                options["cam_sub_resolution"] = resolutions(definition, 1)
+                options = {key: names for key, names in options.items() if len(names) > 1}
                 found |= set(DIRECT_NUMBERS)
                 if definition.get("DefaultVideoStandard") == "PAL":
                     self._fps_max = 25
