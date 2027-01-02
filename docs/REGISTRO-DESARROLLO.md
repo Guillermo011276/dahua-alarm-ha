@@ -6,7 +6,7 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 
 - **Probado con una ARC3800H:** armar y desarmar con el código, tres errores, bloqueo de 1 minuto y liberación al desarmar con el llavero.
 - **Teclado abierto:** si mientras tanto el área ya quedó como se iba a pedir (llavero, DMSS u otra pantalla), se cierra solo y avisa.
-- **Luz blanca de la DH-P3F-PV:** declara `ConfigVersion` 2 y trae dos filas `WhiteLight` por perfil, una `Auto` y otra `Manual`. Escribir `Mode` en las dos no se guarda, así que prender daba error. Ahora se pone primera la fila del modo pedido (sin comprobar con la cámara). Si tampoco lo guarda, se pasa la iluminación a `WhiteMode`: comprobado que así prende de noche, y que al volver a `AIMode` se apaga. De día, con ese camino, puede no prender.
+- **Luz blanca de la DH-P3F-PV:** declara `ConfigVersion` 2 y trae dos filas `WhiteLight` por perfil, una `Auto` y otra `Manual`. Escribir `Mode` en las dos no se guarda, así que prender daba error. Ahora se pone primera la fila del modo pedido; en la DH-P3F-PV real tampoco lo guarda. En ese caso se pasa la iluminación a `WhiteMode`: comprobado con la cámara y la entidad `light` que así prende a oscuras, y que al apagar vuelve a `AIMode`. Con luz ambiente no prende, porque sigue en automático, aunque la entidad figure prendida.
 - 365 pruebas: 2 nuevas.
 
 ## 31/12/2026 · Versión 0.61.0b1: teclado y tarjeta propios
