@@ -2,6 +2,21 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 02/01/2027 · Versión 0.66.0b2: segunda revisión del portero
+
+Revisión del código de la 0.62 a la 0.66, sin equipos reales. Cada falla se reprodujo con una prueba antes de corregirla.
+
+- **Usuario borrado o desactivado:** el programa de Windows que ya estaba en escucha seguía enterándose de los timbres. Ahora se desconecta al borrarlo y se calla al desactivarlo. Un usuario desactivado tampoco abre la puerta, aunque la orden llegue por otro camino.
+- **Desconectar un programa** también anula el código de conexión que hubiera quedado pendiente.
+- **Vuelven a tocar mientras alguien habla:** si otro tocaba *Cortar*, se cortaba esa conversación y el registro decía que había cortado él. Ahora solo calla el timbre.
+- **Sin conexión con Home Assistant:** el aviso se calla, y vuelve si la llamada sigue. Antes sonaba hasta reconectar y después no volvía a salir.
+- **Página suelta (`door_window.js`):** sin conexión, cada intento fallido pedía dos más (255 en 17 segundos). Ahora es uno cada 2 segundos.
+- **Permiso del micrófono sin contestar:** a los 20 segundos la llamada queda libre para los demás.
+- **Apagado de Home Assistant:** ya no espera a los programas en escucha.
+- **Reinicio durante una llamada:** en el registro quedaba "Están tocando" para siempre. Ahora dice que Home Assistant se reinició.
+- 411 pruebas: 7 nuevas.
+- **Sin control por usuario, a propósito o por decidir:** hablar por la cámara *Hablar* y el botón *Cortar llamada* los puede usar cualquier usuario que llegue a esas entidades. Una automatización que abre la puerta abre también si la dispara un usuario sin permiso.
+
 ## 02/01/2027 · Versión 0.66.0b1: resolución, y todo en una sola rama
 
 - **Une** la 0.64.0b1 (ventana del portero) y la 0.65.0b1 (línea de tiempo), que salían por separado de la 0.63.0b1.

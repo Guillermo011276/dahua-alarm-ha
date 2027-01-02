@@ -56,7 +56,10 @@
         socket.onmessage = ({ data }) => {
           for (const msg of [JSON.parse(data)].flat()) {
             if (msg.type === "auth_required") socket.send(JSON.stringify({ type: "auth", access_token: token }));
-            else if (msg.type === "auth_ok") resolve();
+            else if (msg.type === "auth_ok") {
+              this.live = socket;
+              resolve();
+            }
             else if (msg.type === "auth_invalid") reject(new Error("login"));
             else this.receive(msg);
           }
@@ -65,7 +68,10 @@
           reject(new Error("link"));
           for (const item of this.waiting.values()) item.reject?.(new Error("link"));
           this.waiting.clear();
-          if (this.started) this.retry();
+          if (this.live !== socket) return; // no llegó a entrar: insiste quien la abrió
+          this.live = undefined;
+          this.dispatchEvent(new Event("disconnected"));
+          this.retry();
         };
       });
       const again = this.started;
@@ -74,7 +80,7 @@
     }
 
     retry() {
-      setTimeout(() => this.open().catch((err) => (err.message === "login" ? login() : this.socket?.readyState === 1 || this.retry())), 2000);
+      setTimeout(() => this.open().catch((err) => (err.message === "login" ? login() : this.retry())), 2000);
     }
 
     receive(msg) {

@@ -185,6 +185,7 @@
   let state = { calls: [] };
   let win; // ventana abierta
   let bar;
+  let offline = false; // sin conexión con Home Assistant
   const only = window.dahuaDoorWindow; // página suelta que abre el programa de Windows, sin Home Assistant alrededor
   const PROGRAM = "https://github.com/Guillermo011276/dahua-alarm-ha/releases/latest/download/PorteroHA.exe";
 
@@ -354,7 +355,10 @@
       }
       this.snap();
       if (call.camera && !call.test) {
-        this.view = new Link(call.camera, { onplay: () => (this.photo.hidden = true) });
+        this.view = new Link(call.camera, {
+          onplay: () => (this.photo.hidden = true),
+          onfail: () => { this.photo.hidden = false; this.snap(); },
+        });
         this.pic.insertBefore(this.view.video, this.clock);
       }
     }
@@ -468,6 +472,10 @@
       }
       this.claimed = true;
       if (this.gone) return;
+      const turn = (this.turn = (this.turn || 0) + 1);
+      const over = () => this.gone || this.stage !== "joining" || this.turn !== turn;
+      // Si nadie contesta el permiso del micrófono, la llamada vuelve a quedar libre para los demás.
+      this.limit = setTimeout(() => this.broken(), 20000);
       this.since = Date.now();
       this.deaf = !secure() ? t.no_https : !this.call.talk && !this.call.test ? t.no_talk : "";
       if (!this.deaf) {
@@ -475,16 +483,17 @@
           const mic = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           });
-          if (this.gone || this.stage !== "joining") return mic.getTracks().forEach((track) => track.stop());
+          if (over()) return mic.getTracks().forEach((track) => track.stop());
           this.voice = mic.getAudioTracks()[0];
         } catch {
           this.deaf = t.no_mic;
         }
       }
-      if (this.gone || this.stage !== "joining") return;
+      if (over()) return;
+      clearTimeout(this.limit);
       const joined = () => {
+        if (over()) return;
         clearTimeout(this.limit);
-        if (this.gone || this.stage !== "joining") return;
         this.stage = "talking";
         this.busy = false;
         this.draw();
@@ -524,6 +533,7 @@
     /* No abrió el audio: se deja libre para otro. Si ya hablaban, terminó. */
     broken() {
       const talking = this.stage === "talking";
+      if (offline) return this.close(true);
       this.dropTalk();
       this.say(talking ? this.t.lost : this.t.no_link, 8);
       this.act(talking ? "hangup" : "release").catch(() => {});
@@ -558,7 +568,8 @@
       }
     }
 
-    close() {
+    /* waiting: se cierra por falta de conexión y puede volver, así que la página suelta sigue abierta. */
+    close(waiting) {
       if (this.gone) return;
       this.gone = true;
       closed.add(this.call.id);
@@ -572,7 +583,7 @@
       this.voice?.stop();
       this.host.remove();
       if (win === this) win = undefined;
-      if (only) only.update(Boolean(win));
+      if (only && !waiting) only.update(Boolean(win));
     }
   }
 
@@ -687,9 +698,16 @@
   const start = async () => {
     while (!window.hassConnection) await new Promise((resolve) => setTimeout(resolve, 200));
     ({ conn } = await window.hassConnection);
+    // Sin conexión no se sabe si siguen tocando: el aviso se calla, y vuelve si la llamada sigue.
+    conn.addEventListener("disconnected", () => {
+      offline = true;
+      if (win && !win.claimed && !win.call.test) win.close(true);
+    });
     conn.addEventListener("ready", () => {
+      offline = false;
       state = { calls: [] };
-      win?.close();
+      win?.close(true);
+      closed.clear();
       subscribe();
     });
     document.addEventListener("visibilitychange", () => {

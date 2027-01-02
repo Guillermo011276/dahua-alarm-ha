@@ -33,11 +33,13 @@ import uuid
 from aiohttp import web
 import voluptuous as vol
 
+from homeassistant.auth import EVENT_USER_REMOVED, EVENT_USER_UPDATED
 from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Context, HomeAssistant, callback
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import Context, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
@@ -133,6 +135,31 @@ class DoorPrompt:
         self.users = data.get("users", {})
         self.devices = data.get("devices", {})
         self.log = data.get("log", [])
+        for item in self.log:
+            if item["result"] == "ringing":  # Home Assistant se reinició con esa llamada sonando
+                item["result"] = "restarted"
+
+    @callback
+    def async_follow(self) -> None:
+        """Usuarios que se borran o cambian, y el apagado de Home Assistant."""
+
+        @callback
+        def removed(event: Event) -> None:
+            self.users.pop(event.data["user_id"], None)
+            for key, device in self.devices.items():
+                if device["user_id"] == event.data["user_id"]:
+                    self._drop_program(key)
+            self._save()
+            self._send_all()
+
+        @callback
+        def refresh(_event: Event) -> None:
+            self._send_all()
+
+        self.hass.bus.async_listen(EVENT_USER_REMOVED, removed)
+        self.hass.bus.async_listen(EVENT_USER_UPDATED, refresh)
+        # Sin esto, el apagado espera 10 segundos a los programas en escucha.
+        self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, refresh)
 
     @callback
     def _save(self) -> None:
@@ -151,7 +178,7 @@ class DoorPrompt:
         if context is None or context.user_id is None:
             return None
         user = await self.hass.auth.async_get_user(context.user_id)
-        if user is None or not self.allows(user, "door"):
+        if user is None or not user.is_active or not self.allows(user, "door"):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="door_not_allowed")
         return user
 
@@ -292,6 +319,12 @@ class DoorPrompt:
         elif action == "release" and mine:
             self._release(door)
         elif action == "hangup":
+            if not mine and call.holder is not None:
+                # Volvieron a tocar mientras otro habla: se calla el timbre, sin cortarle a él.
+                call.ringing = False
+                self._send_all()
+                await door.coordinator.async_end_call()
+                return
             if not mine:
                 call.entry.update(result="declined", user=screen.user.name, device=self._device_name(screen))
             self._finish(door)
@@ -443,7 +476,8 @@ class DoorPrompt:
 
     @callback
     def _drop_program(self, device: str) -> None:
-        """La clave deja de servir y el programa conectado se entera."""
+        """La clave y el código pendiente dejan de servir, y el programa conectado se entera."""
+        self._codes = {code: item for code, item in self._codes.items() if item[0] != device}
         self.devices.get(device, {}).pop("program", None)
         for program in self.programs:
             if program.device == device:
@@ -714,6 +748,7 @@ async def async_setup_door_prompt(hass: HomeAssistant) -> None:
     """Se llama una vez, al cargar la integración."""
     prompt = hass.data[DATA_PROMPT] = DoorPrompt(hass)
     await prompt.async_load()
+    prompt.async_follow()
     for command in (ws_screen, ws_visible, ws_pair, ws_action, ws_config, ws_config_set):
         websocket_api.async_register_command(hass, command)
     if "http" in hass.config.components:
