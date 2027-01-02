@@ -2,6 +2,22 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 02/01/2027 · Versión 0.65.0b1: línea de tiempo de las grabaciones
+
+- **La 0.64.0b1 es otra rama** (programa de Windows): esta sale de la 0.63.0b1 y no la incluye.
+- **Tarjeta `custom:dahua-timeline-card`** (`timeline_card.js`), sin librerías ni cambios en el grabador. `timeline.py` tiene los comandos `timeline_cameras`, `timeline_day` y `timeline_play`.
+- **El día:** los archivos de `mediaFileFind` y el historial de `detect_*`, del canal y de la cámara directa con el mismo número de serie. Medido en un DHI-NVR2108HS-I2: graba de corrido, corta un archivo en cada evento (896 en un día) y en algunos canales marcó solo `VideoMotion` donde la cámara directa había visto personas; en otros sí marca personas o cruces de línea. Los códigos desconocidos de `Events` salen como "Otro aviso".
+- **Lecturas:** un día terminado no se vuelve a pedir durante una hora; del de hoy se pide desde el último archivo. Hasta 6000 archivos por día.
+- **Reproducir:** `cam/playback` acepta una hora en medio de un archivo y pasa de un archivo a otro sin cortes (medido). El reproductor de Home Assistant se saltea unos 5 s al abrir: se pide esa diferencia de más, y 5 s más en un evento. Cada pedido llega hasta el final del tramo corrido; en un hueco se abre otro.
+- **Cortar:** la reproducción es una suscripción. Al saltar, cambiar de cámara o cerrar la página se corta. Cuando se termina el video, Home Assistant espera 10 s y lo vuelve a pedir desde el principio: se cierra a los 8 s y la tarjeta sigue con lo que viene.
+- **Medios:** el grabador queda leyendo 60 s después de cerrar un video, no una hora.
+- **Reproductor:** Chrome no reproduce ese HLS por su cuenta. Se usa `ha-hls-player`, que se baja recién cuando una pantalla crea una tarjeta con video.
+- **Límites:** cada salto demora lo que tarda en abrir (unos 8 s medidos). No hay cámara rápida. Supone que el grabador y Home Assistant están en la misma hora.
+- **Al cortar un video que todavía se está abriendo,** Home Assistant no puede interrumpirlo: el grabador se libera cuando termina de abrir (30 s como mucho). Por eso la tarjeta espera 0,35 s antes de pedir: con varios toques seguidos sale uno solo.
+- 394 pruebas: 8 nuevas, una con la tarjeta en la pantalla real de Home Assistant y otra con el video de Home Assistant y un grabador simulado. Falta ver los `Events` de otros modelos.
+- **Probada con un DHI-NVR2108HS-I2 real,** sin cambios en el código: un día con 333 marcas se lee en 1,9 s y los demás en menos de 1 s, sin códigos desconocidos. Al tocar un evento arranca antes de la marca, a unos 9 s del toque, y la hora de la tarjeta coincide con la impresa en la imagen (diferencia de hasta 4 s). Siguió sola en un hueco de 47 s, al pasar de día y al alcanzar lo último grabado de hoy; cada paso demora unos 20 s, porque Home Assistant tarda en dar por terminado un video. Al saltar o cerrar la tarjeta, Home Assistant cortó todas las reproducciones en 2 s o menos, también las que se estaban abriendo.
+- **En el registro de Home Assistant** queda "Error from stream worker: Stream ended" cada vez que un tramo llega a su fin. Lo escribe Home Assistant y no es una falla.
+
 ## 02/01/2027 · Versión 0.63.0b1: ajustes de video, audio, hora y reinicio en las cámaras
 
 - **Solo en cámaras directas** (`DIRECT_CHOICES`, `DIRECT_NUMBERS` y `ntp` en `ipc_control.py`). En un canal o un portero esas tablas son del equipo.

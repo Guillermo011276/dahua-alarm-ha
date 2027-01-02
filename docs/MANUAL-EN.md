@@ -69,7 +69,7 @@ Use a user that can change the configuration (for example, the camera admin): wi
 - **Each channel is a device** ("Channel 5 · Garage"): connected, recording, recording mode (automatic, always, off), live video and the settings the recorder gives for that camera. If the same camera is already added directly, only the first three are enabled; the others can be enabled in Home Assistant.
 - **Smart rules** (line crossing, intrusion…) drawn on the recorder: each one has a switch and its own sensor, named after the rule, so each crossing can trigger its own automation. The rules are drawn on the recorder's web page or screen. If you rename a rule on the recorder, Home Assistant picks up the new name by itself. The factory rule "Full screen" is disabled while it is off on the recorder.
 - **Channel name:** it can be changed from Home Assistant and is saved in the recorder. Channels are shown under the recorder.
-- **Recordings:** *Media* → **Dahua** → camera → day → video, with the reason (motion, person…) when the recorder reports it. H.265 recordings only play in browsers that support that format. Home Assistant's player may skip the first few seconds: to see an exact moment, use the recorder's page or app.
+- **Recordings:** *Media* → **Dahua** → camera → day → video, with the reason (motion, person…) when the recorder reports it. H.265 recordings only play in browsers that support that format. Home Assistant's player may skip the first few seconds: to see an exact moment, use the recordings card (9.0.1).
 
 **Old recorders** (tested with a DVR5104HE, 3.200 firmware from 2014): added the same way, by search or by IP. First, in the recorder's own menu:
 
@@ -234,6 +234,17 @@ It comes with the integration. On a dashboard: **Edit → Add card → Dahua ala
 - **If everything is disarmed and the keypad is completely locked:** arm from Home Assistant, then disarm from DMSS, the keyfob or the physical keypad.
 - **Restarting Home Assistant does not clear it.** Automations do not add errors and are never locked.
 
+### 9.0.1 The recordings card, with the timeline
+Shows a whole day of a recorder camera as a bar, like the recorder does: **green** for what is recorded, **yellow** for motion and **blue** for artificial intelligence (person, vehicle, pet, line crossing, intrusion). On a dashboard: **Edit → Add card → Dahua recordings**, or by hand with `type: custom:dahua-timeline-card`. Options: `title` and `camera` (the name of the camera to open with).
+
+- **Tap a mark** to watch from a few seconds before it, without interruptions. Tap anywhere else on the bar to start at that time. Each jump takes a few seconds to open.
+- **Zoom:** 24 h, 6 h, 1 h or 10 min, the mouse wheel or two fingers. When zoomed in, drag to move.
+- **⏮ and ⏭** go from one event to the next. Tapping a type of alert below hides it and skips it, so you can go through people only.
+- **Where the marks come from:** the recorder and the Home Assistant history, including that of the same camera added directly. Some recorders only mark "motion" even if the camera saw people: those marks go back as far as the history is kept (10 days by default).
+- The recorder and Home Assistant must be on the same time.
+- After 15 seconds on pause the video is closed and a **Resume** button is left.
+- Each user only sees the cameras they are allowed to.
+
 ### 9.1 The "Arm anyway?" pop-up installs itself
 Once the integration is installed, the pop-up works. **There is no automation to create and no other component to install**, which is why it is not in the automations list.
 - **When it appears:** only if the hub rejects an arming made by a person. If an automation arms, nobody is asked: it is forced, if that option is enabled.
@@ -248,7 +259,7 @@ Once the integration is installed, the pop-up works. **There is no automation to
 
 **To use it in your automations:** each rejection fires the event `dahua_alarm_arm_rejected` (area, mode, reasons and user). The `arms_unanswered` field says whether it will arm by itself. During those 2 minutes, `dahua_alarm.confirm_arm` arms anyway and `dahua_alarm.cancel_arm` discards it.
 
-The pop-up and the card (9.0) are the only things the integration adds to the screens. **It creates no automations:** the ones in `docs/examples/automations.yaml` are optional.
+The pop-up, the door phone window and the cards (9.0 and 9.0.1) are the only things the integration adds to the screens. **It creates no automations:** the ones in `docs/examples/automations.yaml` are optional.
 
 ## 10. Removing devices and outages
 - **Order:** the main device (hub, recorder or switch) always comes first, with what hangs from it below. The model, serial number and firmware of each accessory are in its **Model** sensor.
