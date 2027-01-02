@@ -173,13 +173,14 @@ class DoorPrompt:
         """right: "alert" (recibe el aviso) o "door" (abre). Sin elegir, solo administradores."""
         return bool(self.users.get(user.id, {}).get(right, user.is_admin))
 
-    async def async_check_door(self, context: Context | None) -> User | None:
-        """Rechaza a quien no puede abrir. Las automatizaciones no llevan usuario: pasan."""
+    async def async_check_door(self, context: Context | None, right: str = "door") -> User | None:
+        """Rechaza a quien no puede abrir o, con "alert", hablar y cortar. Las automatizaciones no llevan usuario: pasan."""
         if context is None or context.user_id is None:
             return None
         user = await self.hass.auth.async_get_user(context.user_id)
-        if user is None or not user.is_active or not self.allows(user, "door"):
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="door_not_allowed")
+        if user is None or not user.is_active or not self.allows(user, right):
+            key = "door_not_allowed" if right == "door" else "talk_not_allowed"
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=key)
         return user
 
     def _gets(self, screen: Screen | Program) -> bool:

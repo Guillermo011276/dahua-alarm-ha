@@ -14,8 +14,9 @@ Revisión del código de la 0.62 a la 0.66, sin equipos reales. Cada falla se re
 - **Permiso del micrófono sin contestar:** a los 20 segundos la llamada queda libre para los demás.
 - **Apagado de Home Assistant:** ya no espera a los programas en escucha.
 - **Reinicio durante una llamada:** en el registro quedaba "Están tocando" para siempre. Ahora dice que Home Assistant se reinició.
-- 411 pruebas: 7 nuevas.
-- **Sin control por usuario, a propósito o por decidir:** hablar por la cámara *Hablar* y el botón *Cortar llamada* los puede usar cualquier usuario que llegue a esas entidades. Una automatización que abre la puerta abre también si la dispara un usuario sin permiso.
+- 412 pruebas: 8 nuevas.
+- **Hablar y cortar piden "Recibe el aviso"** (`TalkCamera` y `CancelCallButton`), con las mismas reglas que la puerta. Ver la imagen no lo pide.
+- **Límite conocido:** una automatización que abre la puerta abre también si la dispara un usuario sin permiso.
 
 ## 02/01/2027 · Versión 0.66.0b1: resolución, y todo en una sola rama
 

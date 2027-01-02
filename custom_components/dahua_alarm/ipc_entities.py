@@ -21,9 +21,10 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.components.siren import SirenEntity, SirenEntityFeature
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.components.text import TextEntity
+from homeassistant.components.websocket_api import current_connection
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfDataRate, UnitOfTime
-from homeassistant.core import callback
+from homeassistant.core import Context, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
@@ -184,6 +185,12 @@ class TalkCamera(DahuaCamera):
 
     def talks_here(self) -> bool:
         return self._talks_here()
+
+    async def async_handle_async_webrtc_offer(self, offer_sdp: str, session_id: str, send_message: Any) -> None:
+        """Hablar: solo quien recibe el aviso del portero (ver door_prompt.py)."""
+        if (connection := current_connection.get()) is not None:
+            await get_prompt(self.hass).async_check_door(Context(user_id=connection.user.id), "alert")
+        await super().async_handle_async_webrtc_offer(offer_sdp, session_id, send_message)
 
 
 class LensCamera(DahuaCamera):
@@ -590,6 +597,14 @@ class OpenDoorButton(CameraButton):
         prompt.note_open(self.coordinator.config_entry.entry_id, user)
 
 
+class CancelCallButton(CameraButton):
+    """Cortar la llamada: solo quien recibe el aviso del portero."""
+
+    async def async_press(self) -> None:
+        await get_prompt(self.hass).async_check_door(self._context, "alert")
+        await self._action()
+
+
 class CameraSiren(CameraBase, SirenEntity):
     _attr_supported_features = SirenEntityFeature.TURN_ON | SirenEntityFeature.TURN_OFF
 
@@ -814,7 +829,7 @@ def camera_entities(coordinator: CameraBaseCoordinator, platform: str) -> list[E
         buttons: list[Entity] = []
         if data.supports("OpenDoor"):
             buttons.append(OpenDoorButton(c, "open_door", c.async_open_door))
-            buttons.append(CameraButton(c, "cancel_call", c.async_cancel_call))
+            buttons.append(CancelCallButton(c, "cancel_call", c.async_cancel_call))
         if data.supports("PT", "PT1", "PTZ"):
             for key, operation in (
                 ("ptz_up", PTZ_UP), ("ptz_down", PTZ_DOWN), ("ptz_left", PTZ_LEFT), ("ptz_right", PTZ_RIGHT),

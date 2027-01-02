@@ -1574,6 +1574,9 @@
     "door_not_allowed": {
       "message": "Tu usuario no tiene permiso para abrir esta puerta. Un administrador puede cambiarlo en el panel Portero."
     },
+    "talk_not_allowed": {
+      "message": "Tu usuario no tiene permiso para hablar ni cortar en este portero. Un administrador puede cambiarlo en el panel Portero, en Recibe el aviso."
+    },
     "door_program_off": {
       "message": "Primero hay que elegir \"Siempre\" para esta PC en el panel Portero."
     },
