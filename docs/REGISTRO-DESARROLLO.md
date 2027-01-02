@@ -8,7 +8,8 @@ Bitácora técnica para armar el manual y para que otros colaboradores entiendan
 - **Resolución (`Encode`: `Width`, `Height` y `CustomResolutionName`):** las opciones salen de `magicBox.getProductDefinition`, campo `EncodingResolutionLimit`, con una lista por video (0 el principal, 1 el de baja resolución). Los nombres (1080P, 720P, D1, VGA, CIF, QVGA) se pasan a medidas; D1 y CIF cambian con la norma. Un nombre desconocido no se ofrece, y con una sola opción no aparece el ajuste.
 - **Ajustes de la 0.63.0b1 probados con una DH-H3A y una DH-P3F-PV:** guardan todos y vuelven al valor anterior, comparando las tablas enteras. G.711 queda a 8000 Hz; AAC y PCM, a 16000.
 - **Medido:** al subir los FPS, la DH-H3A sube sola el bitrate (de 1536 a 2560) y no lo baja al volver. Fuera de rango, las dos guardan el límite más cercano. `encode.getConfigCaps` da error en las dos.
-- **Falta** probar la resolución con cámaras reales.
+- **Resolución probada con las mismas dos cámaras:** ofrecen 2304x1296, 1920x1080 y 1280x720, y 640x360 y 320x240 en baja resolución, y guardan todas. Al cambiarla, la cámara puede ajustar el bitrate (a 252 en 320x240, a 1536 desde 1080P) y no lo repone al volver. Ese valor puede tardar hasta 30 s en verse en Home Assistant.
+- **Falta** comprobar que se pueda seguir hablando después de cambiar el formato del audio, y que tomen la hora de un servidor.
 - 404 pruebas: 6 nuevas de la resolución.
 
 ## 02/01/2027 · Versión 0.65.0b1: línea de tiempo de las grabaciones
