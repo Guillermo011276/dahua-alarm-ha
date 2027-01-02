@@ -48,6 +48,7 @@ from .door_prompt import async_setup_door_prompt, get_prompt
 from .entity import async_register_devices
 from .events import DahuaEventListener
 from .lockout import async_setup_lockout, get_lockout
+from .timeline import async_register as async_register_timeline
 
 PLATFORMS: list[Platform] = [
     Platform.ALARM_CONTROL_PANEL,
@@ -107,6 +108,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await async_setup_lockout(hass)
     await async_register_alarm_card(hass)
     await async_setup_door_prompt(hass)
+    await async_register_timeline(hass)
 
     async def search() -> None:
         from . import discovery

@@ -26,6 +26,9 @@ from .recorder import RecorderCoordinator
 from .texts import shown
 
 SHAPE = "%Y-%m-%d %H:%M:%S"
+# Segundos que se sigue leyendo el grabador después de cerrar el video. Con una hora, como antes, quedaba
+# ocupado de más, y Home Assistant repetía el pedido al terminar cada tramo.
+IDLE = 60
 DAYS = 60  # días que se listan si todavía no se sabe desde cuándo hay grabaciones
 # Por qué se grabó, según el aviso que trae cada archivo.
 REASONS = {
@@ -66,7 +69,7 @@ class RecorderMediaSource(MediaSource):
             raise Unresolvable("?") from err
         url = self._recorder(entry_id).playback_url(number, first, last)
         stream = create_stream(self.hass, url, {}, DynamicStreamSettings())
-        stream.add_provider("hls", timeout=3600)
+        stream.add_provider("hls", timeout=IDLE)
         return PlayMedia(stream.endpoint_url("hls").replace("master_", ""), "application/x-mpegURL")
 
     async def async_browse_media(self, item: MediaSourceItem) -> BrowseMediaSource:
