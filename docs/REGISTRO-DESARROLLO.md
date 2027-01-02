@@ -2,6 +2,13 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 02/01/2027 · Versión 0.61.0b2: correcciones de las pruebas con equipos reales
+
+- **Probado con una ARC3800H:** armar y desarmar con el código, tres errores, bloqueo de 1 minuto y liberación al desarmar con el llavero.
+- **Teclado abierto:** si mientras tanto el área ya quedó como se iba a pedir (llavero, DMSS u otra pantalla), se cierra solo y avisa.
+- **Luz blanca de la DH-P3F-PV:** declara `ConfigVersion` 2 y trae dos filas `WhiteLight` por perfil, una `Auto` y otra `Manual`. Escribir `Mode` en las dos no se guarda, así que prender daba error. Ahora se pone primera la fila del modo pedido (sin comprobar con la cámara). Si tampoco lo guarda, se pasa la iluminación a `WhiteMode`: comprobado que así prende de noche, y que al volver a `AIMode` se apaga. De día, con ese camino, puede no prender.
+- 365 pruebas: 2 nuevas.
+
 ## 31/12/2026 · Versión 0.61.0b1: teclado y tarjeta propios
 
 - **Tarjeta `custom:dahua-alarm-card`** (`alarm_card.js`), sin ayudantes ni componentes extra: "Toda la casa" y cada área. Verde = armada, gris = desarmada y lista, naranja = para mirar (algo abierto, armado parcial o sin conexión), rojo = disparada. Se carga sola, como el cartel "¿Activar igual?", que sigue igual.

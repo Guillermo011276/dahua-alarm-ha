@@ -43,6 +43,7 @@
       how_full: "Para desarmar y liberarlo, usá DMSS, el llavero o el teclado físico. Armar sí se puede.",
       still_locked: "Activada sin código. El teclado sigue bloqueado para desarmar.",
       locked_change: "con el teclado bloqueado no se puede cambiar un área armada",
+      done: { away: "Ya se activó desde otro lado.", home: "Ya se activó desde otro lado.", disarm: "Ya se desarmó desde otro lado." },
       failed: "no se pudo cambiar",
       no_link: "Home Assistant no contestó. Probá de nuevo.",
       not_allowed: "Tu usuario no tiene permiso para esto.",
@@ -93,6 +94,7 @@
       how_full: "To disarm and release it, use DMSS, the keyfob or the physical keypad. You can still arm.",
       still_locked: "Armed without a code. The keypad is still locked for disarming.",
       locked_change: "an armed area cannot be changed while the keypad is locked",
+      done: { away: "Already armed from somewhere else.", home: "Already armed from somewhere else.", disarm: "Already disarmed from somewhere else." },
       failed: "could not be changed",
       no_link: "Home Assistant did not answer. Try again.",
       not_allowed: "Your user is not allowed to do this.",
@@ -459,6 +461,17 @@
       this._ids = areasOf(hass, this._config);
       if (this.isConnected) this._follow();
       this._render();
+      this._already();
+    }
+
+    /* Con el teclado abierto, lo que se iba a pedir ya lo hicieron desde el llavero, DMSS u otra pantalla. */
+    _already() {
+      const pad = this._pad;
+      if (!pad || pad.busy) return;
+      const value = { away: "armed_away", home: "armed_home", disarm: "disarmed" }[pad.mode];
+      if (!pad.ids.every((id) => this._hass.states[id]?.state === value)) return;
+      pad.close();
+      this._toast(this._t.done[pad.mode]);
     }
 
     connectedCallback() {
@@ -658,7 +671,7 @@
         keypad: this._keypad,
         send: (code) => this._order(ids, mode, code),
       });
-      pad.onclose = () => (this._pad = undefined);
+      Object.assign(pad, { ids, mode, onclose: () => (this._pad = undefined) });
       this._pad = pad;
       pad.open();
     }

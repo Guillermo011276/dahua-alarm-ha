@@ -23,6 +23,7 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -446,7 +447,8 @@ class CameraWhiteLight(CameraBase, LightEntity, RestoreEntity):
     @property
     def is_on(self) -> bool:
         choices = self.coordinator.data.choices
-        return choices.get("cam_white_mode") == "on" and choices.get("cam_light_scheme", "white") == "white"
+        manual = choices.get("cam_white_mode") == "on" or bool(self._before.get("by_scheme"))
+        return manual and choices.get("cam_light_scheme", "white") == "white"
 
     @property
     def brightness(self) -> int | None:
@@ -467,7 +469,17 @@ class CameraWhiteLight(CameraBase, LightEntity, RestoreEntity):
             level = max(1, round(kwargs[ATTR_BRIGHTNESS] * 100 / 255))
         self._turning_on = True
         try:
-            await self.coordinator.async_light("on", level)
+            try:
+                await self.coordinator.async_light("on", level)
+            except HomeAssistantError:
+                if data.choices.get("cam_light_scheme", "white") == "white":
+                    raise
+                # No guarda el modo manual (DH-P3F). Con la iluminación en luz blanca y el modo
+                # automático prende igual si está oscuro: comprobado con la cámara.
+                await self.coordinator.async_choose("cam_light_scheme", "white")
+                self._before["by_scheme"] = True
+                self.async_write_ha_state()
+                return
             if data.choices.get("cam_light_scheme", "white") != "white":
                 await self.coordinator.async_choose("cam_light_scheme", "white")
         finally:

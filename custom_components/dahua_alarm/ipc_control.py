@@ -162,6 +162,8 @@ class Choice:
 
     def write(self, table: Table, option: str) -> None:
         raw = next(key for key, name in self.options.items() if name == option)
+        if self.table == "Lighting_V2" and _light_first(table, self.rows(table)[0]["LightType"], raw):
+            return
         for row in self.rows(table):
             row[self.field] = raw
             if self.field == "LightingMode" and isinstance(row.get("SchemeSchedule"), dict):
@@ -175,6 +177,25 @@ def _profiles(table: Table) -> list[dict[str, Any]]:
 def _light_rows(kind: str) -> Callable[[Table], list[dict[str, Any]]]:
     """Filas de una luz, por su tipo: el orden cambia según el modelo."""
     return lambda table: [row for profile in table[0] for row in profile if row.get("LightType") == kind]
+
+
+def _light_first(table: Table, kind: str, mode: str) -> bool:
+    """DH-P3F: trae una fila de la misma luz por cada modo (automático y manual).
+
+    No guarda un cambio de Mode: se pone primera la fila del modo pedido, que es la que se lee.
+    Devuelve False si la cámara no es de esas.
+    """
+    places: list[tuple[list[Any], list[int], int]] = []
+    for profile in table[0]:
+        found = [i for i, row in enumerate(profile) if row.get("LightType") == kind]
+        modes = [profile[i].get("Mode") for i in found]
+        if len(set(modes)) < 2 or mode not in modes:
+            return False
+        places.append((profile, found, modes.index(mode)))
+    for profile, found, chosen in places:
+        first, other = found[0], found[chosen]
+        profile[first], profile[other] = profile[other], profile[first]
+    return bool(places)
 
 
 def _main_video(table: Table) -> list[dict[str, Any]]:
