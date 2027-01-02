@@ -2,6 +2,18 @@
 
 Bitácora técnica para armar el manual y para que otros colaboradores entiendan cada decisión. Sin datos personales.
 
+## 02/01/2027 · Versión 0.63.0b1: ajustes de video, audio, hora y reinicio en las cámaras
+
+- **Solo en cámaras directas** (`DIRECT_CHOICES`, `DIRECT_NUMBERS` y `ntp` en `ipc_control.py`). En un canal o un portero esas tablas son del equipo.
+- **Video (`Encode`):** `FPS`, `BitRate` y `BitRateControl`. En el principal se escriben todas las filas de `MainFormat` (tipos de grabación); en el de baja resolución, solo `ExtraFormat[0]`, porque las otras son de videos que la cámara no tiene. Al cambiar `FPS` se ajusta `GOP` en proporción, para que el cuadro completo siga saliendo cada la misma cantidad de segundos.
+- **Límites:** la cámara no informa el máximo de FPS ni el rango de bitrate por red local. El control ofrece hasta 25 o 30 FPS según la norma que declara (PAL o NTSC) y hasta 8192 kbit/s (4096 en baja resolución). Si la cámara guarda otro valor, se muestra ese y se avisa.
+- **Audio:** los formatos salen de `devAudioEncode.getCaps` (`SourceType`), que necesita antes `devAudioEncode.factory.instance` con `{"channel": 0, "stream": 0}`. Sin esa respuesta no se ofrece. G.711 va con 8000 Hz y AAC con 16000; en PCM no se toca la frecuencia.
+- **Hora (`NTP`):** `Enable`, `Address` y `TimeZone`, un número de 0 a 32 (22 = GMT-3) según la documentación de la API HTTP de Dahua. Al prenderla se escribe también la zona de Home Assistant sin horario de verano: con la zona equivocada, la hora quedaría mal. `TimeZoneDesc` no se toca.
+- **Reinicio (`AutoMaintain`):** lo mismo que en el grabador, más el minuto. `RebootDay` pasó a `ipc_control.py`.
+- **Resolución, sin programar:** la DH-P3F-PV la declara en `magicBox.getProductDefinition`, campo `EncodingResolutionLimit` (una lista por video). Falta ver si la traen otros modelos.
+- 386 pruebas: 13 nuevas. **Falta probar todo con cámaras reales:** que guarden cada tabla, qué frecuencia piden con G.711 y PCM, y que se pueda seguir hablando después de cambiar el formato del audio.
+
+
 ## 02/01/2027 · Versión 0.62.0b1: ventana del portero
 
 - **`door_prompt.py` lleva las reglas** (permisos, llamada, registro) y las guarda en `.storage`; `door_prompt.js` es la ventana y `door_panel.js` el panel, solo para administradores.

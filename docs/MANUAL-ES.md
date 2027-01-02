@@ -49,6 +49,13 @@ También se puede agregar una cámara Dahua, como entrada separada (red local o 
 
 **Sonido (red local):** volumen del micrófono, filtro de ruido del micrófono y, si la cámara tiene parlante, su volumen. Las cámaras que declaran no tener micrófono no muestran estos controles.
 
+**Video, audio, hora y reinicio (red local, cámara agregada directa):** son ajustes que antes había que cambiar con ConfigTool o en la página de la cámara. Los de una cámara vista por un grabador se cambian agregándola directa.
+- **Cuadros por segundo** y **bitrate** del video principal y del de baja resolución, con el **control de bitrate**: constante (CBR) o variable (VBR, donde el bitrate es el máximo). Más bitrate da mejor imagen y ocupa más disco y más red. Si la cámara no admite el valor pedido y deja otro, avisa cuál dejó. Al cambiarlos, el video puede cortarse un momento.
+- **Formato del audio:** AAC, G.711A, G.711Mu o PCM, según lo que declare la cámara. Vale para los dos videos y ajusta también la frecuencia de muestreo.
+- **Hora automática (NTP):** la cámara toma la hora de internet o del **Servidor de hora** que pongas (tiene que poder llegar a él). Al prenderla, toma la zona horaria de Home Assistant; después se puede cambiar en **Zona horaria**. Si en tu país hay horario de verano, se configura en la cámara.
+- **Reinicio programado:** nunca, todos los días o un día de la semana, con hora y minuto. Mientras reinicia, no hay video ni detecciones.
+
+
 Usá un usuario que pueda cambiar la configuración (por ejemplo, el admin de la cámara): con uno de solo visualización se ven el video y las detecciones, pero rechaza los ajustes.
 
 **Portero** (probado con el **DHI-VTO2211G-WP**): video en vivo, timbre, estado de la llamada (sonando, atendida, perdida), **Abrir puerta**, **Cortar llamada**, volumen del parlante y del micrófono, sonido al llamar, imagen y día/noche. **Abrir puerta** acciona el relé del portero. También los ajustes de la puerta: sensor de puerta, alarma de puerta que quedó abierta (y a los cuántos segundos), puerta forzada, apertura bajo amenaza, y cuántos segundos abre.

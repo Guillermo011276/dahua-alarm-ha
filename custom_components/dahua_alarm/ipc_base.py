@@ -65,6 +65,7 @@ ABILITIES: dict[str, tuple[str, str]] = {
     "beepLogin": ("BeepLogin", "nvr_beep_login"),
     "overwrite": ("Overwrite", "nvr_overwrite"),
     "autoH265": ("AutoH265", "nvr_auto_h265"),
+    "ntp": ("Ntp", "cam_ntp"),
     "screenAlwaysOn": ("ScreenAlwaysOn", "screen_always_on"),
     "regularCruise": ("RegularCruise", "cam_cruise"),
 }
@@ -125,6 +126,7 @@ class CameraData:
     numbers: dict[str, int] = field(default_factory=dict)  # imagen, volúmenes
     limits: dict[str, tuple[int, int]] = field(default_factory=dict)  # mínimo y máximo de cada número
     rules: dict[int, tuple[str, bool]] = field(default_factory=dict)  # reglas inteligentes: nombre y si está activa
+    ntp_server: str | None = None  # de dónde toma la hora
     light: int | None = None  # brillo de la luz blanca, 0-100
 
     @property

@@ -919,6 +919,9 @@
       },
       "ptz_idle": {
         "name": "Volver a su tarea en reposo"
+      },
+      "cam_ntp": {
+        "name": "Hora automática (NTP)"
       }
     },
     "select": {
@@ -1246,6 +1249,46 @@
           "tour_7": "Recorrido 7",
           "tour_8": "Recorrido 8"
         }
+      },
+      "cam_main_bitrate_control": {
+        "name": "Control de bitrate del video principal",
+        "state": {
+          "cbr": "Constante (CBR)",
+          "vbr": "Variable (VBR)"
+        }
+      },
+      "cam_sub_bitrate_control": {
+        "name": "Control de bitrate en baja resolución",
+        "state": {
+          "cbr": "Constante (CBR)",
+          "vbr": "Variable (VBR)"
+        }
+      },
+      "cam_audio_codec": {
+        "name": "Formato del audio",
+        "state": {
+          "aac": "AAC",
+          "g711a": "G.711A",
+          "g711mu": "G.711Mu",
+          "pcm": "PCM"
+        }
+      },
+      "cam_reboot_day": {
+        "name": "Reinicio programado",
+        "state": {
+          "never": "Nunca",
+          "daily": "Todos los días",
+          "monday": "Lunes",
+          "tuesday": "Martes",
+          "wednesday": "Miércoles",
+          "thursday": "Jueves",
+          "friday": "Viernes",
+          "saturday": "Sábado",
+          "sunday": "Domingo"
+        }
+      },
+      "cam_time_zone": {
+        "name": "Zona horaria"
       }
     },
     "number": {
@@ -1362,6 +1405,24 @@
       },
       "ptz_speed": {
         "name": "Velocidad de movimiento"
+      },
+      "cam_main_fps": {
+        "name": "Cuadros por segundo del video principal"
+      },
+      "cam_main_bitrate": {
+        "name": "Bitrate del video principal"
+      },
+      "cam_sub_fps": {
+        "name": "Cuadros por segundo en baja resolución"
+      },
+      "cam_sub_bitrate": {
+        "name": "Bitrate en baja resolución"
+      },
+      "cam_reboot_hour": {
+        "name": "Hora del reinicio programado"
+      },
+      "cam_reboot_minute": {
+        "name": "Minuto del reinicio programado"
       }
     },
     "event": {
@@ -1492,6 +1553,9 @@
       },
       "nvr_name": {
         "name": "Nombre del canal"
+      },
+      "cam_ntp_server": {
+        "name": "Servidor de hora (NTP)"
       }
     },
     "light": {

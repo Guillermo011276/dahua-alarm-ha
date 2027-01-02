@@ -174,6 +174,38 @@ def _profiles(table: Table) -> list[dict[str, Any]]:
     return [row for row in table[0] if isinstance(row, dict)]
 
 
+class RebootDay(Choice):
+    """Reinicio programado: el día y el permiso son dos campos y tienen que ir juntos."""
+
+    def read(self, table: Table) -> str | None:
+        return super().read(table) if table["AutoRebootEnable"] else "never"
+
+    def write(self, table: Table, option: str) -> None:
+        super().write(table, option)
+        table["AutoRebootEnable"] = option != "never"
+
+
+REBOOT_DAYS = {
+    -1: "never", 7: "daily", 1: "monday", 2: "tuesday", 3: "wednesday", 4: "thursday", 5: "friday", 6: "saturday",
+    0: "sunday",
+}
+
+
+class AudioCodec(Choice):
+    """Formato del audio. Cada uno va con su frecuencia de muestreo."""
+
+    def write(self, table: Table, option: str) -> None:
+        if self.read(table) == option:
+            return
+        super().write(table, option)
+        for row in self.rows(table):
+            if row["Compression"] in _FREQUENCIES:
+                row["Frequency"] = _FREQUENCIES[row["Compression"]]
+
+
+_FREQUENCIES = {"AAC": 16000, "G.711A": 8000, "G.711Mu": 8000}
+
+
 def _light_rows(kind: str) -> Callable[[Table], list[dict[str, Any]]]:
     """Filas de una luz, por su tipo: el orden cambia según el modelo."""
     return lambda table: [row for profile in table[0] for row in profile if row.get("LightType") == kind]
@@ -203,7 +235,20 @@ def _main_video(table: Table) -> list[dict[str, Any]]:
     return [row["Video"] for row in table[0]["MainFormat"] if isinstance(row.get("Video"), dict)]
 
 
+def _sub_video(table: Table) -> list[dict[str, Any]]:
+    """Video liviano: la primera fila. Las otras son de videos que casi ninguna cámara tiene."""
+    return [table[0]["ExtraFormat"][0]["Video"]]
+
+
 VIDEO_FORMAT = "cam_video_format"
+AUDIO_CODEC = "cam_audio_codec"
+# Posición en esta lista = número que guarda la cámara (documentación de la API HTTP de Dahua).
+TIME_ZONES = tuple(f"GMT{item}" for item in (
+    "+00:00", "+01:00", "+02:00", "+03:00", "+03:30", "+04:00", "+04:30", "+05:00", "+05:30", "+05:45", "+06:00",
+    "+06:30", "+07:00", "+08:00", "+09:00", "+09:30", "+10:00", "+11:00", "+12:00", "+13:00", "-01:00", "-02:00",
+    "-03:00", "-03:30", "-04:00", "-05:00", "-06:00", "-07:00", "-08:00", "-09:00", "-10:00", "-11:00", "-12:00",
+))
+_RATE_CONTROL = {"CBR": "cbr", "VBR": "vbr"}
 _LIGHT_MODES = {"Auto": "auto", "Manual": "on", "Off": "off"}
 WHITE, INFRARED = "WhiteLight", "InfraredLight"
 SCHEME_WHITE = "white"
@@ -223,6 +268,17 @@ CHOICES: dict[str, Choice] = {
         "SmartMotionDetect", {"Low": "low", "Middle": "medium", "High": "high"}, lambda table: [table[0]], "Sensitivity"
     ),
     VIDEO_FORMAT: Choice("Encode", {"H.264": "h264", "H.265": "h265"}, _main_video, "Compression"),
+}
+# Solo en una cámara directa: en un grabador o un portero, estas tablas son del equipo.
+DIRECT_CHOICES: dict[str, Choice] = {
+    "cam_main_bitrate_control": Choice("Encode", _RATE_CONTROL, _main_video, "BitRateControl"),
+    "cam_sub_bitrate_control": Choice("Encode", _RATE_CONTROL, _sub_video, "BitRateControl"),
+    AUDIO_CODEC: AudioCodec(
+        "Encode", {"AAC": "aac", "G.711A": "g711a", "G.711Mu": "g711mu", "PCM": "pcm"},
+        lambda table: [track["Audio"] for track in _audio_tracks(table)], "Compression",
+    ),
+    "cam_reboot_day": RebootDay("AutoMaintain", REBOOT_DAYS, lambda table: [table], "AutoRebootDay"),
+    "cam_time_zone": Choice("NTP", dict(enumerate(TIME_ZONES)), lambda table: [table], "TimeZone"),
 }
 
 
@@ -244,6 +300,44 @@ class Number:
         parent[key] = value
 
 
+GOP_MAX = 150
+
+
+@dataclass(frozen=True)
+class VideoNumber:
+    """Cuadros por segundo o bitrate de un video.
+
+    La cámara no informa entre qué valores: los de acá solo ordenan el control y decide ella.
+    """
+
+    rows: Callable[[Table], list[dict[str, Any]]]
+    field: str
+    minimum: int
+    maximum: int
+    table: str = "Encode"
+
+    def read(self, table: Table) -> int:
+        return int(self.rows(table)[0][self.field])
+
+    def write(self, table: Table, value: int) -> None:
+        for row in self.rows(table):
+            if self.field == "FPS" and row.get("GOP") and row["FPS"]:
+                # El cuadro completo sigue saliendo cada la misma cantidad de segundos.
+                row["GOP"] = min(GOP_MAX, max(1, round(row["GOP"] * value / row["FPS"])))
+            row[self.field] = value
+
+
+VIDEO_NUMBERS = {
+    "cam_main_fps": VideoNumber(_main_video, "FPS", 1, 30),
+    "cam_main_bitrate": VideoNumber(_main_video, "BitRate", 32, 8192),
+    "cam_sub_fps": VideoNumber(_sub_video, "FPS", 1, 30),
+    "cam_sub_bitrate": VideoNumber(_sub_video, "BitRate", 32, 4096),
+}
+DIRECT_NUMBERS = {
+    **VIDEO_NUMBERS,
+    "cam_reboot_hour": Number("AutoMaintain", ("AutoRebootHour",), 0, 23),
+    "cam_reboot_minute": Number("AutoMaintain", ("AutoRebootMinute",), 0, 59),
+}
 IMAGE_NUMBERS = {
     "cam_brightness": Number("VideoColor", (0, 0, "Brightness")),
     "cam_contrast": Number("VideoColor", (0, 0, "Contrast")),
@@ -378,10 +472,10 @@ def same_setting(key: str) -> list[str]:
 class CameraControl:
     """Lee y cambia los ajustes de la cámara, y la mueve, por la conexión local."""
 
-    settings = SETTINGS
-    number_fields = {**IMAGE_NUMBERS, **DETECTION_NUMBERS, **AUDIO_NUMBERS}
+    settings = {**SETTINGS, "ntp": ("NTP", *_field("Enable"))}
+    number_fields = {**IMAGE_NUMBERS, **DETECTION_NUMBERS, **AUDIO_NUMBERS, **DIRECT_NUMBERS}
     no_microphone = False  # solo si la cámara lo declara
-    choice_fields = CHOICES
+    choice_fields = {**CHOICES, **DIRECT_CHOICES}
     extra_tables: tuple[str, ...] = ("Encode", "VideoAnalyseRule", "BlindDetect")
     channel = 0  # en un grabador, el número de canal
     has_lenses = True  # puede tener más de un lente (en un grabador, cada lente es un canal)
@@ -396,6 +490,9 @@ class CameraControl:
         self.choices: dict[str, str | None] = {}
         self.options: dict[str, list[str]] = {}  # opciones que admite cada lista
         self.numbers: dict[str, int] = {}
+        self.limits: dict[str, tuple[int, int]] = {}
+        self.ntp_server: str | None = None
+        self._fps_max = 30
         self.light: int | None = None  # brillo cargado de la luz blanca, si tiene
         self._offered: tuple[dict[str, list[str]], set[str]] | None = None
         self._mirrors = False
@@ -437,6 +534,13 @@ class CameraControl:
             self.has_talk = self.has_lenses and str(definition.get("AudioOutputChannels") or 0) != "0"
             if self.has_lenses:  # cámara directa: en un grabador, el formato se cambia en la cámara
                 options[VIDEO_FORMAT] = list(CHOICES[VIDEO_FORMAT].options.values())
+                options |= {key: list(item.options.values()) for key, item in DIRECT_CHOICES.items()}
+                options[AUDIO_CODEC] = [] if self.no_microphone else await self._async_audio_codecs()
+                if len(options[AUDIO_CODEC]) < 2:
+                    del options[AUDIO_CODEC]
+                found |= set(DIRECT_NUMBERS)
+                if definition.get("DefaultVideoStandard") == "PAL":
+                    self._fps_max = 25
             if self.has_lenses and str(definition.get("VideoInputChannels")) not in ("None", "0", "1"):
                 self.lenses = await self._async_lenses()
             if not self.no_microphone:
@@ -486,6 +590,18 @@ class CameraControl:
             level = None
         return values, level
 
+    async def _async_audio_codecs(self) -> list[str]:
+        """Formatos de audio que la cámara declara admitir."""
+        where = {"channel": 0, "stream": 0}
+        try:
+            created = (await self._call("devAudioEncode.factory.instance", where))["result"]
+            found = (await self._call("devAudioEncode.getCaps", where, created))["params"]["caps"]["SourceType"]
+            return [name for raw, name in DIRECT_CHOICES[AUDIO_CODEC].options.items() if raw in found]
+        except LocalClosedError:
+            raise
+        except (LocalError, *_MISSING):
+            return []
+
     async def _async_lenses(self) -> list[str]:
         """Nombre del segundo lente en adelante. El primero es la cámara misma."""
         try:
@@ -508,8 +624,8 @@ class CameraControl:
         return found if isinstance(found, dict) else {}
 
     def _read_extras(self, tables: dict[str, Table], numbers: set[str]) -> None:
-        """Luces, día/noche e imagen."""
-        self.choices, self.numbers, self.light = {}, {}, None
+        """Luces, día/noche, imagen, video y hora."""
+        self.choices, self.numbers, self.limits, self.light = {}, {}, {}, None
         for key in self.options:
             try:
                 self.choices[key] = self.choice_fields[key].read(tables[self.choice_fields[key].table])
@@ -517,9 +633,14 @@ class CameraControl:
                 continue
         for key in numbers:
             try:
-                self.numbers[key] = self.number_fields[key].read(tables[self.number_fields[key].table])
+                field = self.number_fields[key]
+                value = self.numbers[key] = field.read(tables[field.table])
             except _MISSING:
                 continue
+            maximum = self._fps_max if key.endswith("_fps") else field.maximum
+            self.limits[key] = field.minimum, max(maximum, value) if key in VIDEO_NUMBERS else maximum
+        server = tables["NTP"].get("Address") if isinstance(tables.get("NTP"), dict) else None
+        self.ntp_server = server if isinstance(server, str) else None
         try:
             if "on" in self.options.get("cam_white_mode", ()):
                 self.light = light_level(tables["Lighting_V2"])
@@ -536,9 +657,40 @@ class CameraControl:
 
     async def async_set_number(self, key: str, value: int) -> None:
         field = self.number_fields[key]
-        await self._async_change(
-            field.table, lambda table: field.write(table, value), lambda table: field.read(table) == value
-        )
+        seen: list[int] = []
+
+        def done(table: Table) -> bool:
+            seen.append(field.read(table))
+            return seen[-1] == value
+
+        try:
+            await self._async_change(field.table, lambda table: field.write(table, value), done)
+        except LocalError as err:
+            if key not in VIDEO_NUMBERS or not seen or seen[-1] == self.numbers.get(key):
+                raise
+            self.numbers[key] = seen[-1]  # fuera de lo que admite: guardó lo más parecido
+            raise LocalError(f"la cámara no admite ese valor y dejó: {seen[-1]}") from err
+
+    async def async_set_ntp(self, enable: bool, zone: str | None = None) -> None:
+        """Hora automática. Con la zona equivocada, prenderla dejaría mal la hora: van juntas."""
+
+        def write(table: Table) -> None:
+            table["Enable"] = enable
+            if zone in TIME_ZONES and "TimeZone" in table:
+                table["TimeZone"] = TIME_ZONES.index(zone)
+
+        def done(table: Table) -> bool:
+            wanted = deepcopy(table)
+            write(wanted)
+            return wanted == table
+
+        await self._async_change("NTP", write, done)
+
+    async def async_set_ntp_server(self, server: str) -> None:
+        def write(table: Table) -> None:
+            table["Address"] = server
+
+        await self._async_change("NTP", write, lambda table: table["Address"] == server)
 
     async def async_light(self, mode: str, level: int | None = None) -> None:
         """Luz blanca: modo y, si se pide, brillo."""

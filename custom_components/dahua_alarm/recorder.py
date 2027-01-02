@@ -36,11 +36,12 @@ from .ipc_control import (
     _MISSING,
     DETECTION_NUMBERS,
     IMAGE_NUMBERS,
+    REBOOT_DAYS,
     SETTINGS,
     CameraControl,
     Choice,
     Number,
-    Table,
+    RebootDay,
     _field,
 )
 from .ipc_lan import RTSP_PORT, LanCameraCoordinator
@@ -92,23 +93,6 @@ def saved_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
 def is_recorder(device_class: str, model: str) -> bool:
     name = model.upper().removeprefix("DHI-").removeprefix("DH-")
     return device_class.upper() in CLASSES or name.startswith(CLASSES)
-
-
-class RebootDay(Choice):
-    """Reinicio programado: el día y el permiso son dos campos y tienen que ir juntos."""
-
-    def read(self, table: Table) -> str | None:
-        return super().read(table) if table["AutoRebootEnable"] else "never"
-
-    def write(self, table: Table, option: str) -> None:
-        super().write(table, option)
-        table["AutoRebootEnable"] = option != "never"
-
-
-REBOOT_DAYS = {
-    -1: "never", 7: "daily", 1: "monday", 2: "tuesday", 3: "wednesday", 4: "thursday", 5: "friday", 6: "saturday",
-    0: "sunday",
-}
 
 
 class RecorderControl(CameraControl):

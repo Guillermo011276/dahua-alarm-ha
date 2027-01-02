@@ -49,6 +49,13 @@ A Dahua camera can also be added, as a separate entry (local network or DoLynk).
 
 **Sound (local network):** microphone volume, microphone noise filter and, on cameras with a speaker, speaker volume. Cameras that declare having no microphone do not show these controls.
 
+**Video, audio, time and restart (local network, camera added directly):** settings that used to need ConfigTool or the camera's web page. For a camera seen through a recorder, add it directly.
+- **Frame rate** and **bitrate** of the main and the low resolution video, with the **bitrate control**: constant (CBR) or variable (VBR, where the bitrate is the maximum). A higher bitrate looks better and uses more disk and network. If the camera does not support the value and sets another one, it tells you which. The video may drop for a moment when these change.
+- **Audio format:** AAC, G.711A, G.711Mu or PCM, as declared by the camera. It applies to both videos and also sets the sampling rate.
+- **Automatic time (NTP):** the camera gets the time from the internet or from the **Time server** you enter (it must be able to reach it). When turned on, it takes Home Assistant's time zone; you can change it afterwards in **Time zone**. Daylight saving time, if your country uses it, is set on the camera.
+- **Scheduled restart:** never, every day or one day of the week, with hour and minute. There is no video or detection while it restarts.
+
+
 Use a user that can change the configuration (for example, the camera admin): with a view-only user you see the video and the detections, but the settings are rejected.
 
 **Door phone** (tested with the **DHI-VTO2211G-WP**): live video, doorbell, call status (ringing, answered, missed), *Open door*, *End call*, speaker and microphone volume, call sound, image and day/night. *Open door* works the relay of the door phone. Also its door settings: door sensor, alarm for a door left open (and after how many seconds), forced door, duress opening, and how long the door stays unlocked.

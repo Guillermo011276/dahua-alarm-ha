@@ -12,7 +12,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import quote
 
@@ -22,6 +22,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_LOCAL_HOST, CONF_LOCAL_PASSWORD, CONF_LOCAL_USER, DOMAIN
 from .ipc_base import (
@@ -204,6 +205,8 @@ class LanCameraCoordinator(CameraBaseCoordinator):
         self._check_rules(data)
         if data.light is not None:
             found.add("set_light")
+        if data.ntp_server is not None:
+            found.add("set_ntp_server")
         found.add("Reboot")
         data.details = {
             **self._identity,
@@ -263,9 +266,7 @@ class LanCameraCoordinator(CameraBaseCoordinator):
         data.choices, data.options = control.choices, control.options
         data.numbers, data.light = control.numbers, control.light
         data.rules = control.rules
-        data.limits = {
-            key: (control.number_fields[key].minimum, control.number_fields[key].maximum) for key in control.numbers
-        }
+        data.limits, data.ntp_server = control.limits, control.ntp_server
 
     @callback
     def _handle_state(self) -> None:
@@ -330,10 +331,28 @@ class LanCameraCoordinator(CameraBaseCoordinator):
             raise config_error(self.hass, err) from err
 
     async def async_set_ability(self, ability: str, enable: bool) -> None:
-        await self._async_order(self.control.async_set(ability, enable))
+        if ability == "ntp":
+            zone = self._time_zone() if enable else None
+            await self._async_order(self.control.async_set_ntp(enable, zone))
+            if zone in self.data.options.get("cam_time_zone", ()):
+                self.data.choices["cam_time_zone"] = zone
+        else:
+            await self._async_order(self.control.async_set(ability, enable))
         for name in same_setting(ability):
             if name in self.data.abilities:
                 self.data.abilities[name] = enable
+        self.async_update_listeners()
+
+    @staticmethod
+    def _time_zone() -> str:
+        """La de Home Assistant, sin el horario de verano: eso la cámara lo suma aparte."""
+        now = dt_util.now()
+        minutes = round((now.utcoffset() - (now.dst() or timedelta())).total_seconds() / 60)
+        return f"GMT{'-' if minutes < 0 else '+'}{abs(minutes) // 60:02}:{abs(minutes) % 60:02}"
+
+    async def async_set_ntp_server(self, server: str) -> None:
+        await self._async_order(self.control.async_set_ntp_server(server))
+        self.data.ntp_server = server
         self.async_update_listeners()
 
     async def async_set_flip(self, reverse: bool) -> None:
@@ -381,9 +400,11 @@ class LanCameraCoordinator(CameraBaseCoordinator):
         persistent_notification.async_create(self.hass, message, title=title, notification_id=notice)
 
     async def async_set_number(self, key: str, value: int) -> None:
-        await self._async_order(self.control.async_set_number(key, value))
-        self.data.numbers[key] = value
-        self.async_update_listeners()
+        try:
+            await self._async_order(self.control.async_set_number(key, value))
+            self.data.numbers[key] = value
+        finally:  # si la cámara dejó otro valor, se muestra ese
+            self.async_update_listeners()
 
     async def async_set_rule(self, index: int, enable: bool) -> None:
         await self._async_order(self.control.async_set_rule(index, enable))

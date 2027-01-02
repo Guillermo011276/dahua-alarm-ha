@@ -15,13 +15,14 @@ from homeassistant.components.camera import Camera, CameraEntityFeature
 from homeassistant.components.event import EventDeviceClass
 from homeassistant.components.image import ImageEntity
 from homeassistant.components.light import ATTR_BRIGHTNESS, ColorMode, LightEntity
-from homeassistant.components.number import NumberEntity
+from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.components.siren import SirenEntity, SirenEntityFeature
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.text import TextEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfDataRate, UnitOfTime
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -411,6 +412,11 @@ class CameraNumber(CameraBase, NumberEntity):
         self._attr_native_min_value, self._attr_native_max_value = coordinator.data.limits.get(key, (0, 100))
         if key.endswith("_time"):
             self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
+        elif key.endswith("_bitrate"):
+            self._attr_native_unit_of_measurement = UnitOfDataRate.KILOBITS_PER_SECOND
+            self._attr_mode = NumberMode.BOX
+        elif key.endswith("_fps"):
+            self._attr_native_unit_of_measurement = "fps"
 
     @property
     def native_value(self) -> int | None:
@@ -418,6 +424,25 @@ class CameraNumber(CameraBase, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         await self.coordinator.async_set_number(self._key, int(value))
+
+
+class CameraNtpServer(CameraBase, TextEntity):
+    """De dónde toma la hora la cámara."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_min = 1
+    _attr_native_max = 63
+    _attr_pattern = r"^[A-Za-z0-9.:\-]+$"
+
+    def __init__(self, coordinator: CameraBaseCoordinator) -> None:
+        super().__init__(coordinator, "cam_ntp_server")
+
+    @property
+    def native_value(self) -> str | None:
+        return self.coordinator.data.ntp_server or None  # vacío: todavía sin cargar
+
+    async def async_set_value(self, value: str) -> None:
+        await self.coordinator.async_set_ntp_server(value)
 
 
 class CameraWhiteLight(CameraBase, LightEntity, RestoreEntity):
@@ -781,6 +806,8 @@ def camera_entities(coordinator: CameraBaseCoordinator, platform: str) -> list[E
         return selects
     if platform == "number":
         return [CameraNumber(c, key) for key in data.numbers]
+    if platform == "text":
+        return [CameraNtpServer(c)] if data.supports("set_ntp_server") else []
     if platform == "light":
         return [CameraWhiteLight(c)] if data.supports("set_light") else []
     if platform == "button":

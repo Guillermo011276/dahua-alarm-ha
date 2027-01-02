@@ -919,6 +919,9 @@
       },
       "ptz_idle": {
         "name": "Return to its task when idle"
+      },
+      "cam_ntp": {
+        "name": "Automatic time (NTP)"
       }
     },
     "select": {
@@ -1246,6 +1249,46 @@
           "tour_7": "Tour 7",
           "tour_8": "Tour 8"
         }
+      },
+      "cam_main_bitrate_control": {
+        "name": "Main video bitrate control",
+        "state": {
+          "cbr": "Constant (CBR)",
+          "vbr": "Variable (VBR)"
+        }
+      },
+      "cam_sub_bitrate_control": {
+        "name": "Low resolution bitrate control",
+        "state": {
+          "cbr": "Constant (CBR)",
+          "vbr": "Variable (VBR)"
+        }
+      },
+      "cam_audio_codec": {
+        "name": "Audio format",
+        "state": {
+          "aac": "AAC",
+          "g711a": "G.711A",
+          "g711mu": "G.711Mu",
+          "pcm": "PCM"
+        }
+      },
+      "cam_reboot_day": {
+        "name": "Scheduled restart",
+        "state": {
+          "never": "Never",
+          "daily": "Every day",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
+      },
+      "cam_time_zone": {
+        "name": "Time zone"
       }
     },
     "number": {
@@ -1362,6 +1405,24 @@
       },
       "ptz_speed": {
         "name": "Movement speed"
+      },
+      "cam_main_fps": {
+        "name": "Main video frame rate"
+      },
+      "cam_main_bitrate": {
+        "name": "Main video bitrate"
+      },
+      "cam_sub_fps": {
+        "name": "Low resolution frame rate"
+      },
+      "cam_sub_bitrate": {
+        "name": "Low resolution bitrate"
+      },
+      "cam_reboot_hour": {
+        "name": "Scheduled restart hour"
+      },
+      "cam_reboot_minute": {
+        "name": "Scheduled restart minute"
       }
     },
     "event": {
@@ -1492,6 +1553,9 @@
       },
       "nvr_name": {
         "name": "Channel name"
+      },
+      "cam_ntp_server": {
+        "name": "Time server (NTP)"
       }
     },
     "light": {

@@ -50,6 +50,7 @@ _DETAILS_EN = {
     "la cámara no tiene esta configuración": "the camera does not have this setting",
     "formato no conocido en esta cámara": "unknown format on this camera",
     "la cámara no guardó el cambio": "the camera did not save the change",
+    "la cámara no admite ese valor y dejó": "the camera does not support that value and set",
     "no está disponible por la red local": "not available over the local network",
     "la cámara no informa la tarjeta SD": "the camera does not report the SD card",
     "la cámara no prendió la sirena": "the camera did not turn on the siren",
