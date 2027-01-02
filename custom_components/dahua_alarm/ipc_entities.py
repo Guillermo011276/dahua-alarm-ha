@@ -36,6 +36,7 @@ except ImportError:  # antes de la 2026.11 Home Assistant no tenía audio en los
     CameraEntityCapabilities = None
 
 from .const import DOMAIN, MANUFACTURER
+from .door_prompt import get_prompt
 from .dynamic import Candidate, async_add_dynamic
 from .event import FreshEventEntity
 from .texts import config_error
@@ -98,6 +99,12 @@ class DahuaCamera(CameraBase, Camera):
             self._attr_supported_features = CameraEntityFeature.STREAM
         if not sub_stream:
             self._attr_name = None  # lleva el nombre de la cámara
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        known = getattr(self.coordinator, "cameras", None)
+        if known is not None:  # la ventana del portero necesita saber cuáles son
+            known[self.unique_id.removeprefix(f"{self.coordinator.uid}_")] = self
 
     @property
     def motion_detection_enabled(self) -> bool:
@@ -173,6 +180,9 @@ class TalkCamera(DahuaCamera):
 
     def _can_talk(self) -> bool:
         return self.coordinator.can_talk_apart
+
+    def talks_here(self) -> bool:
+        return self._talks_here()
 
 
 class LensCamera(DahuaCamera):
@@ -545,6 +555,16 @@ class CameraButton(CameraBase, ButtonEntity):
         await self._action()
 
 
+class OpenDoorButton(CameraButton):
+    """Abrir la puerta: solo quien tiene permiso (ver door_prompt.py)."""
+
+    async def async_press(self) -> None:
+        prompt = get_prompt(self.hass)
+        user = await prompt.async_check_door(self._context)
+        await self._action()
+        prompt.note_open(self.coordinator.config_entry.entry_id, user)
+
+
 class CameraSiren(CameraBase, SirenEntity):
     _attr_supported_features = SirenEntityFeature.TURN_ON | SirenEntityFeature.TURN_OFF
 
@@ -766,7 +786,7 @@ def camera_entities(coordinator: CameraBaseCoordinator, platform: str) -> list[E
     if platform == "button":
         buttons: list[Entity] = []
         if data.supports("OpenDoor"):
-            buttons.append(CameraButton(c, "open_door", c.async_open_door))
+            buttons.append(OpenDoorButton(c, "open_door", c.async_open_door))
             buttons.append(CameraButton(c, "cancel_call", c.async_cancel_call))
         if data.supports("PT", "PT1", "PTZ"):
             for key, operation in (

@@ -1501,6 +1501,12 @@
     }
   },
   "exceptions": {
+    "door_not_allowed": {
+      "message": "Your user is not allowed to open this door. An administrator can change it in the door phone panel."
+    },
+    "door_call_over": {
+      "message": "That call is over or someone else answered it."
+    },
     "invalid_code": {
       "message": "Invalid code."
     },

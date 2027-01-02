@@ -28,6 +28,7 @@ from .const import (
     CONF_LOCAL_TRANSPORT,
     CAMERA_CONNECTIONS,
     CAMERA_LAN_CONNECTIONS,
+    CONNECTION_INTERCOM,
     INTERCOM_CONNECTIONS,
     CONNECTION_RECORDER,
     CONNECTION_LOCAL,
@@ -43,6 +44,7 @@ from .const import (
 )
 from .devices import async_detach_children, async_register_child, async_register_main
 from .coordinator import DahuaAlarmCoordinator, parse_device_ids
+from .door_prompt import async_setup_door_prompt, get_prompt
 from .entity import async_register_devices
 from .events import DahuaEventListener
 from .lockout import async_setup_lockout, get_lockout
@@ -104,6 +106,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await async_register_arm_prompt(hass)
     await async_setup_lockout(hass)
     await async_register_alarm_card(hass)
+    await async_setup_door_prompt(hass)
 
     async def search() -> None:
         from . import discovery
@@ -256,6 +259,8 @@ async def _async_setup_camera_local(hass: HomeAssistant, entry: ConfigEntry) -> 
         camera.main_device_id = async_register_main(hass, entry.entry_id, CameraOnline(camera).device_info)
         camera.async_name_channels()
     await hass.config_entries.async_forward_entry_setups(entry, CAMERA_PLATFORMS)
+    if kind == CONNECTION_INTERCOM:
+        entry.async_on_unload(get_prompt(hass).async_attach(entry, camera))
     async_register_query(hass)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
@@ -392,6 +397,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         from .recorder import saved_store
 
         await saved_store(hass, entry.entry_id).async_remove()
+    if entry.data.get(CONF_CONNECTION) == CONNECTION_INTERCOM:
+        get_prompt(hass).forget(entry.entry_id)
     get_lockout(hass).release(entry.entry_id)
     await HubCache(hass, entry.entry_id).async_remove()
     await trigger_store(hass, entry.entry_id).async_remove()

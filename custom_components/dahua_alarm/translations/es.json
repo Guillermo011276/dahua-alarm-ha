@@ -1501,6 +1501,12 @@
     }
   },
   "exceptions": {
+    "door_not_allowed": {
+      "message": "Tu usuario no tiene permiso para abrir esta puerta. Un administrador puede cambiarlo en el panel Portero."
+    },
+    "door_call_over": {
+      "message": "Esa llamada ya terminó o la atendió otra persona."
+    },
     "invalid_code": {
       "message": "Código incorrecto."
     },

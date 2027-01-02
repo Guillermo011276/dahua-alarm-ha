@@ -133,6 +133,8 @@ class IntercomCoordinator(LanCameraCoordinator):
         self.call = "idle"
         self._ring_at = 0.0
         self._rings: list[Callable[[], None]] = []
+        self._calls: list[Callable[[str], None]] = []
+        self.cameras: dict[str, Any] = {}  # por clave, para la ventana del portero
         self._call_end: Callable[[], None] | None = None
 
     @property
@@ -144,6 +146,17 @@ class IntercomCoordinator(LanCameraCoordinator):
     def async_listen_rings(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._rings.append(listener)
         return lambda: self._rings.remove(listener)
+
+    @callback
+    def async_listen_calls(self, listener: Callable[[str], None]) -> Callable[[], None]:
+        """Cada estado de la llamada, también los que duran un instante ("perdida")."""
+        self._calls.append(listener)
+        return lambda: self._calls.remove(listener)
+
+    @callback
+    def _tell_call(self) -> None:
+        for listener in list(self._calls):
+            listener(self.call)
 
     @callback
     def async_stop(self) -> None:
@@ -191,6 +204,7 @@ class IntercomCoordinator(LanCameraCoordinator):
                 listener()
         if self.call == "ringing":
             self._ring_at = now
+        self._tell_call()
 
     @callback
     def _set_timer(self, seconds: float | None) -> None:
@@ -202,6 +216,7 @@ class IntercomCoordinator(LanCameraCoordinator):
         def finish(_now: Any) -> None:
             self._call_end = None
             self.call = "idle"
+            self._tell_call()
             self.async_update_listeners()
 
         if seconds is not None:
@@ -209,6 +224,14 @@ class IntercomCoordinator(LanCameraCoordinator):
 
     async def async_open_door(self) -> None:
         await self._async_order(self.control.async_open_door())
+
+    async def async_end_call(self) -> None:
+        """Corta la llamada en todos lados; si ya no hay ninguna, está bien."""
+        try:
+            await self._async_order(self.control.async_cancel_call())
+        except HomeAssistantError as err:
+            if not isinstance(err.__cause__, NoCallError):
+                raise
 
     async def async_cancel_call(self) -> None:
         try:
